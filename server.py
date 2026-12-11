@@ -23,7 +23,6 @@ from mcp.server.fastmcp import FastMCP
 import connect
 import firm
 
-HOUSEHOLDS_QUERY = "SELECT AccountNumber, Name FROM Account ORDER BY Name"
 # Each firm's Snowflake names its own table, so the name is read from that firm's settings at
 # start-up: a missing or malformed name stops the server before any tool runs.
 POSITIONS_QUERY = (
@@ -59,8 +58,8 @@ def check_drift(client_id: str) -> dict:
     """
     audit("check_drift", client_id)
     # The id comes from the AI, so check it against this firm's own list before using it.
-    # A second lock: each firm's own credentials are the first. Salesforce is one shared login in
-    # the demo, so this check does not keep the firms' household lists apart there.
+    # A second lock: each firm's own Snowflake login is the first. The Salesforce login is shared,
+    # so connect.query_accounts keeps the lists apart by the Firm__c tag on each Account.
     if client_id not in {household["id"] for household in fetch_households()}:
         return {"id": client_id, "decision": "UNKNOWN HOUSEHOLD"}
 
@@ -86,7 +85,7 @@ def check_drift(client_id: str) -> dict:
 
 def fetch_households():
     """Return this firm's households, as the id and name for each."""
-    records = connect.query_salesforce(HOUSEHOLDS_QUERY)
+    records = connect.query_accounts("AccountNumber", "Name")
     return [{"id": record["AccountNumber"], "name": record["Name"]} for record in records]
 
 

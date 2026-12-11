@@ -35,7 +35,7 @@ import server  # noqa: E402
 households = json.loads((REPO_DIR / "tests" / "households.json").read_text())
 by_id = {household["id"]: household for household in households}
 
-connect.query_salesforce = lambda soql: [
+connect.query_accounts = lambda *fields: [
     {"AccountNumber": h["id"], "Name": h["name"]} for h in households
 ]
 connect.query_snowflake = lambda sql, client_id: [tuple(p) for p in by_id[client_id]["positions"]]

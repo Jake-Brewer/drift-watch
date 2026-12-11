@@ -4,7 +4,7 @@ Each system's sign-in settings are a JSON file. To keep secrets out of git, they
 live outside the repo, in a folder of their own for each firm (see firm.py):
 
     ~/.config/advisor-desk/<firm>/
-        salesforce.json   login_url, client_id, refresh_token
+        salesforce.json   login_url, client_id, refresh_token (one org; each Account's Firm__c tag says whose it is)
         snowflake.json    account, user, key_file, role, warehouse, positions_table
 
 Each firm has its own Snowflake user, role, key and table. Only salesforce.json is
@@ -31,13 +31,33 @@ HTTP_TIMEOUT_SECONDS = 30
 # DATABASE.SCHEMA.TABLE, or fewer parts. Quoted names are not supported.
 TABLE_NAME_PATTERN = re.compile(r"[A-Za-z_][A-Za-z0-9_$]*(\.[A-Za-z_][A-Za-z0-9_$]*){0,2}")
 
+FIELD_NAME_PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
+FIRM_NAME_PATTERN = re.compile(r"[a-z0-9_-]+")
+
 # The Snowflake driver logs routine activity at INFO, which would clutter our output.
 logging.getLogger("snowflake").setLevel(logging.WARNING)
 
 
-def query_salesforce(soql):
+def query_accounts(*fields):
+    """Return the named fields of this firm's households, and only this firm's.
+
+    The firm filter is added here, in one place, from firm.NAME. Callers cannot pass
+    their own SOQL, so no tool can ask for another firm's households, whatever the AI
+    is told. Each Account carries a Firm__c tag with the name of the firm that owns it.
+    """
+    if not fields or not all(FIELD_NAME_PATTERN.fullmatch(name) for name in fields):
+        raise ValueError(f"not a list of Account field names: {fields!r}")
+    if not FIRM_NAME_PATTERN.fullmatch(firm.NAME):
+        raise SystemExit(f"Firm name {firm.NAME!r} is not safe to put in a query")
+    return _query_salesforce(
+        f"SELECT {', '.join(fields)} FROM Account WHERE Firm__c = '{firm.NAME}' ORDER BY Name"
+    )
+
+
+def _query_salesforce(soql):
     """Run a SOQL query and return its records.
 
+    Private on purpose: only query_accounts may call it, so every query has the firm filter.
     Only the first page of results is returned, which is plenty for the practice data.
     """
     token = _sign_in()
