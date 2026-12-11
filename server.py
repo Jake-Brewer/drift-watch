@@ -63,14 +63,14 @@ def check_drift(client_id: str) -> dict:
     positions = connect.query_snowflake(POSITIONS_QUERY, client_id)
     if not positions:
         return {"id": client_id, "decision": "NO DATA"}
-    
+
+    # Bad data is reported as an answer, so one household cannot break the whole review.
     try:
         drift_points = drift_by_asset_class(positions)
     except ValueError as error:
         return {"id": client_id, "decision": "DATA ERROR", "reason": str(error)}
 
     limit = FIRM["limit_points"]
-
     needs_call = any(abs(points) > limit for points in drift_points.values())
     return {
         "id": client_id,
@@ -85,8 +85,11 @@ def drift_by_asset_class(positions):
 
     `positions` holds (asset_class, market_value, target_pct) rows. A class may
     have several rows (one per holding); their values are added together, and
-    they share one target. Drift is rounded to one decimal here, so the decision
-    is made on the same number the advisor sees.
+    they share one target. Drift is rounded to four decimals, and the decision
+    is made on that rounded number.
+
+    Raises ValueError if the values do not total more than zero, or if rows of
+    one asset class disagree on the target.
     """
     total_value = sum(float(market_value) for _, market_value, _ in positions)
     if total_value <= 0:
@@ -97,8 +100,9 @@ def drift_by_asset_class(positions):
     for asset_class, market_value, target_pct in positions:
         value_by_class[asset_class] = value_by_class.get(asset_class, 0) + float(market_value)
         target = float(target_pct)
+        # The first row sets the class's target; any later row must agree with it.
         if target_by_class.setdefault(asset_class, target) != target:
-            raise ValueError(f"{asset_class} has more than one target")          
+            raise ValueError(f"{asset_class} has more than one target")
     return {
         asset_class: round(value / total_value * 100 - target_by_class[asset_class], 4)
         for asset_class, value in value_by_class.items()
