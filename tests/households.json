@@ -1,5 +1,73 @@
 [
  {
+  "id": "C001",
+  "name": "Dana Sample Household",
+  "live": true,
+  "positions": [
+   [
+    "stocks",
+    712000,
+    60
+   ],
+   [
+    "bonds",
+    248000,
+    35
+   ],
+   [
+    "cash",
+    40000,
+    5
+   ]
+  ],
+  "expect": {
+   "note": "already in the practice data",
+   "drift": {
+    "stocks": 11.2,
+    "bonds": -10.2,
+    "cash": -1.0
+   },
+   "decision": {
+    "5": "CALL",
+    "2": "CALL"
+   }
+  }
+ },
+ {
+  "id": "C002",
+  "name": "Lee Example Household",
+  "live": true,
+  "positions": [
+   [
+    "stocks",
+    255000,
+    40
+   ],
+   [
+    "bonds",
+    270000,
+    45
+   ],
+   [
+    "cash",
+    75000,
+    15
+   ]
+  ],
+  "expect": {
+   "note": "already in the practice data; targets differ from the others",
+   "drift": {
+    "stocks": 2.5,
+    "bonds": 0.0,
+    "cash": -2.5
+   },
+   "decision": {
+    "5": "NO CALL",
+    "2": "CALL"
+   }
+  }
+ },
+ {
   "id": "C003",
   "name": "Pat Boundary Household",
   "positions": [

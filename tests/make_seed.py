@@ -26,16 +26,18 @@ if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_$]*(\.[A-Za-z_][A-Za-z0-9_$]*){0,2}", 
     raise SystemExit(f"Not a table name: {TABLE!r}")
 
 households = json.loads((REPO_DIR / "tests" / "households.json").read_text())
+# Households marked "live" are already loaded; they are listed only for the expect lines.
+to_load = [h for h in households if not h.get("live")]
 seed_dir = REPO_DIR / "seed"
 seed_dir.mkdir(exist_ok=True)
 
-ids = ", ".join(f"'{h['id']}'" for h in households)
+ids = ", ".join(f"'{h['id']}'" for h in to_load)
 lines = [
     f"-- Made-up households for {TABLE}. Run once as a role that can write to it, not the",
     "-- read-only service role. The DELETE comes first, so a rerun does not double the rows.",
     f"DELETE FROM {TABLE} WHERE CLIENT_KEY IN ({ids});",
 ]
-for household in households:
+for household in to_load:
     for asset_class, value, target in household["positions"]:
         lines.append(
             f"INSERT INTO {TABLE} (CLIENT_KEY, ASSET_CLASS, MARKET_VALUE, TARGET_PCT) "
@@ -47,11 +49,11 @@ sql_file.write_text("\n".join(lines) + "\n")
 with open(seed_dir / "salesforce_accounts.csv", "w", newline="") as handle:
     writer = csv.writer(handle)
     writer.writerow(["Name", "AccountNumber"])
-    for household in households:
+    for household in to_load:
         writer.writerow([household["name"], household["id"]])
 
 print(f"Wrote {sql_file} and {seed_dir / 'salesforce_accounts.csv'}\n")
-print('After loading, add these to the "expect" of each firm file (plus C001 and C002):')
+print('After loading, add these to the "expect" of each firm file:')
 for firm_file in sorted((REPO_DIR / "firms").glob("*.json")):
     limit = json.loads(firm_file.read_text())["limit_points"]
     wanted = {h["id"]: h["expect"]["decision"][str(limit)] for h in households}

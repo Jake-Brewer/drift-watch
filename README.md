@@ -14,10 +14,10 @@ A Claude Code plugin for a financial advisor. It compares each household's stock
 
 - **Code does the math.** The AI explains the numbers and never works them out.
 - **Read only.** No tool can trade or change a record.
-- **One settings file per firm.** A different limit needs no code change.
+- **One settings file per firm.** A different limit needs no code change. Each firm also has its own sign-in folder, audit log and Snowflake login (user, role, key and table); in this demo the two firms still share one Salesforce login.
 
 ## Status
 
-In development. Working now: two read-only tools, the skill, per-firm limits and an audit log. Next: a follow-up draft with human approval, and automated checks. See the [project scope](docs/SCOPE.md).
+In development. Working now: two read-only tools, the skill, per-firm limits and an audit log. An offline check of the decisions (`uv run tests/check.py`) runs before the demo starts. Next: a follow-up draft with human approval. See the [project scope](docs/SCOPE.md).
 
 > Practice project on made-up data. Not production work.

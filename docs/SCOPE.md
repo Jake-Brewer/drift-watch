@@ -42,11 +42,11 @@ A household gets a **CALL** when any asset class is more than the firm's limit o
 
 ## Done when
 
-- [ ] At a limit of 5, Dana is CALL and Lee is NO CALL
-- [ ] At a limit of 2, both are CALL, with no code change
+- [x] At a limit of 5, Dana is CALL and Lee is NO CALL
+- [x] At a limit of 2, both are CALL, with no code change
 - [ ] A draft exists only after a request, and only a person can approve it
-- [ ] Every tool call appears in the log
-- [ ] The checks pass for both firms
+- [x] Every tool call appears in the log
+- [x] The checks pass for both firms (`uv run tests/check.py`, also run by `demo.sh`)
 
 ## Build order
 
@@ -55,7 +55,7 @@ A household gets a **CALL** when any asset class is more than the firm's limit o
 ## Needed before real use
 
 - Each advisor signs in as themselves and sees only their own households
-- Each firm's data kept apart by the databases themselves (its own Salesforce org and a Snowflake role that can only see its rows), not only by the code. In this demo both firms read one org and one login
+- Each firm's Salesforce data kept apart by the org itself, not only by the code. In this demo both firms share one Salesforce org and login. Snowflake is already separate: firm b has its own user, role, key and table, and a household id the firm's Salesforce does not list is refused
 - Approval in its own screen, not a terminal
 - A log the app cannot edit
 - Tests that the skill triggers on varied wording
