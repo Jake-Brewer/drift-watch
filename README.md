@@ -14,7 +14,7 @@ A Claude Code plugin for a financial advisor. It compares each household's stock
 
 - **Code does the math.** The AI explains the numbers and never works them out.
 - **Read only.** No tool can trade or change a record.
-- **One settings file per firm.** A different limit needs no code change. Each firm also has its own sign-in folder, audit log and Snowflake login (user, role, key and table); in this demo the two firms still share one Salesforce login.
+- **One settings file per firm.** A different limit needs no code change. Each firm also has its own sign-in folder, audit log and Snowflake login (user, role, key and table); in this demo the two firms still share one Salesforce login, which is a Read Only user so Salesforce itself refuses writes.
 
 ## Status
 

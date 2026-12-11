@@ -11,6 +11,11 @@ Each firm has its own Snowflake user, role, key and table. Only salesforce.json 
 shared: firm b's folder links to firm a's, because the demo has a single Salesforce
 org, and Salesforce retires the old refresh token each time it issues a new one, so
 two separate copies of the same login would lock each other out.
+
+The Salesforce login is a user of its own, advisor.desk.reader, on the standard Read Only
+profile, so Salesforce itself refuses any create, update or delete (the Snowflake roles do
+the same there). Its refresh token comes from the "Advisor Desk practice" external client
+app (scopes api and refresh_token, callback http://localhost:1717/callback).
 """
 
 import fcntl
