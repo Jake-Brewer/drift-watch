@@ -83,12 +83,12 @@ def drift_by_asset_class(positions):
     rounded to one decimal here, so the decision is made on the same number the
     advisor sees.
     """
-    total_value = sum(float(market_value) for _, market_value, _ in positions)
-    return {
-        asset_class: round(float(market_value) / total_value * 100 - float(target_pct), 1)
-        for asset_class, market_value, target_pct in positions
-    }
-
+    total_value = sum(float(value) for _, value, _ in positions)
+    held, target = {}, {}
+    for asset_class, value, target_pct in positions:
+        held[asset_class] = held.get(asset_class, 0) + float(value)
+        target[asset_class] = float(target_pct)
+    return {a: round(held[a] / total_value * 100 - target[a], 1) for a in held}
 
 def audit(tool, client_id=""):
     """Append a line to the audit log: when, which tool, which household."""

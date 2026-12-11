@@ -19,6 +19,6 @@ A Claude Code plugin for a financial advisor. It compares each household's stock
 
 ## Status
 
-In development. The [project scope](docs/SCOPE.md) covers what is in, what is out, and how we know it is done.
+In development. Working now: two read-only tools, the skill, per-firm limits and an audit log. Next: a follow-up draft with human approval, and automated checks. See the project scope."
 
 > Practice project on made-up data. Not production work.
