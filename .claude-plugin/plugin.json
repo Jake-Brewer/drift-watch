@@ -3,5 +3,12 @@
   "version": "0.1.0",
   "description": "Which households to call because their mix has drifted. Practice project, made-up data.",
   "author": { "name": "Practice lab" },
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "mcpServers": {
+    "drift": {
+      "command": "uv",
+      "args": ["run", "--script", "${CLAUDE_PLUGIN_ROOT}/server.py"],
+      "env": { "FIRM": "${FIRM:-a}" }
+    }
+  }
 }
