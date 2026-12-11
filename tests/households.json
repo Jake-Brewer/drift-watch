@@ -31,7 +31,8 @@
     "5": "CALL",
     "2": "CALL"
    }
-  }
+  },
+  "firm": "a"
  },
  {
   "id": "C002",
@@ -65,7 +66,8 @@
     "5": "NO CALL",
     "2": "CALL"
    }
-  }
+  },
+  "firm": "a"
  },
  {
   "id": "C003",
@@ -98,7 +100,8 @@
     "5": "NO CALL",
     "2": "CALL"
    }
-  }
+  },
+  "firm": "a"
  },
  {
   "id": "C004",
@@ -131,7 +134,8 @@
     "5": "CALL",
     "2": "CALL"
    }
-  }
+  },
+  "firm": "a"
  },
  {
   "id": "C005",
@@ -164,7 +168,8 @@
     "5": "CALL",
     "2": "CALL"
    }
-  }
+  },
+  "firm": "a"
  },
  {
   "id": "C006",
@@ -197,7 +202,8 @@
     "5": "NO CALL",
     "2": "NO CALL"
    }
-  }
+  },
+  "firm": "a"
  },
  {
   "id": "C007",
@@ -230,7 +236,8 @@
     "5": "NO CALL",
     "2": "CALL"
    }
-  }
+  },
+  "firm": "a"
  },
  {
   "id": "C008",
@@ -278,7 +285,8 @@
     "5": "CALL",
     "2": "CALL"
    }
-  }
+  },
+  "firm": "a"
  },
  {
   "id": "C009",
@@ -290,7 +298,8 @@
     "5": "NO DATA",
     "2": "NO DATA"
    }
-  }
+  },
+  "firm": "a"
  },
  {
   "id": "C010",
@@ -319,7 +328,8 @@
     "2": "DATA ERROR"
    },
    "reason": "positions total zero"
-  }
+  },
+  "firm": "a"
  },
  {
   "id": "C011",
@@ -353,7 +363,8 @@
     "2": "DATA ERROR"
    },
    "reason": "stocks has more than one target"
-  }
+  },
+  "firm": "a"
  },
  {
   "id": "C012",
@@ -386,7 +397,8 @@
     "5": "CALL",
     "2": "CALL"
    }
-  }
+  },
+  "firm": "a"
  },
  {
   "id": "C013",
@@ -419,7 +431,8 @@
     "5": "NO CALL",
     "2": "NO CALL"
    }
-  }
+  },
+  "firm": "a"
  },
  {
   "id": "C014",
@@ -452,7 +465,8 @@
     "5": "CALL",
     "2": "CALL"
    }
-  }
+  },
+  "firm": "a"
  },
  {
   "id": "C015",
@@ -485,6 +499,185 @@
     "5": "NO CALL",
     "2": "CALL"
    }
+  },
+  "firm": "a"
+ },
+ {
+  "id": "B001",
+  "name": "Alex BoundaryTwo Household",
+  "firm": "b",
+  "positions": [
+   [
+    "stocks",
+    620000,
+    60
+   ],
+   [
+    "bonds",
+    330000,
+    35
+   ],
+   [
+    "cash",
+    50000,
+    5
+   ]
+  ],
+  "expect": {
+   "note": "drift exactly at firm b's limit of 2 is not over it",
+   "drift": {
+    "stocks": 2,
+    "bonds": -2,
+    "cash": 0
+   },
+   "decision": {
+    "2": "NO CALL"
+   }
+  }
+ },
+ {
+  "id": "B002",
+  "name": "Bailey JustOver Household",
+  "firm": "b",
+  "positions": [
+   [
+    "stocks",
+    621000,
+    60
+   ],
+   [
+    "bonds",
+    329000,
+    35
+   ],
+   [
+    "cash",
+    50000,
+    5
+   ]
+  ],
+  "expect": {
+   "note": "just over the limit of 2",
+   "drift": {
+    "stocks": 2.1,
+    "bonds": -2.1,
+    "cash": 0
+   },
+   "decision": {
+    "2": "CALL"
+   }
+  }
+ },
+ {
+  "id": "B003",
+  "name": "Cory OwnTargets Household",
+  "firm": "b",
+  "positions": [
+   [
+    "stocks",
+    710000,
+    70
+   ],
+   [
+    "bonds",
+    190000,
+    20
+   ],
+   [
+    "cash",
+    100000,
+    10
+   ]
+  ],
+  "expect": {
+   "note": "firm b households may use other targets; 1 point off is inside the limit",
+   "drift": {
+    "stocks": 1,
+    "bonds": -1,
+    "cash": 0
+   },
+   "decision": {
+    "2": "NO CALL"
+   }
+  }
+ },
+ {
+  "id": "B004",
+  "name": "Devon CashHeavy Household",
+  "firm": "b",
+  "positions": [
+   [
+    "stocks",
+    570000,
+    60
+   ],
+   [
+    "bonds",
+    350000,
+    35
+   ],
+   [
+    "cash",
+    80000,
+    5
+   ]
+  ],
+  "expect": {
+   "note": "cash 3 over, stocks 3 under",
+   "drift": {
+    "stocks": -3,
+    "bonds": 0,
+    "cash": 3
+   },
+   "decision": {
+    "2": "CALL"
+   }
+  }
+ },
+ {
+  "id": "B005",
+  "name": "Ellis NoPositions Household",
+  "firm": "b",
+  "positions": [],
+  "expect": {
+   "note": "in Salesforce, no rows in Snowflake",
+   "decision": {
+    "2": "NO DATA"
+   }
+  }
+ },
+ {
+  "id": "B006",
+  "name": "Frankie TwoTargets Household",
+  "firm": "b",
+  "positions": [
+   [
+    "bonds",
+    300000,
+    35
+   ],
+   [
+    "bonds",
+    50000,
+    30
+   ],
+   [
+    "stocks",
+    600000,
+    60
+   ],
+   [
+    "cash",
+    50000,
+    5
+   ]
+  ],
+  "expect": {
+   "note": "one asset class with two different targets",
+   "decision": {
+    "2": "DATA ERROR"
+   },
+   "reason": "bonds has more than one target"
   }
  }
 ]

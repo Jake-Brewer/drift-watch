@@ -1,60 +1,81 @@
 """Write load files for the made-up households in households.json.
 
 Nothing is loaded for you: Drift Watch only reads Salesforce and Snowflake. This
-makes two files in seed/ for a person to load with their own write access:
+makes files in seed/ for a person to load with their own write access:
 
-    seed/<table>.sql               DELETE then INSERT for each household's positions
-    seed/salesforce_accounts.csv   Name, AccountNumber, for Salesforce's Data Import Wizard
+    seed/<table>.sql               one per firm: DELETE then INSERT of that firm's positions
+    seed/salesforce_accounts.csv   Name, AccountNumber, Firm__c, for Salesforce's Data Import Wizard
 
-Each firm has its own Snowflake table, so run this once per table; each run writes its
-own .sql file. Both firms share one Salesforce org, so the CSV is imported only once.
+Each firm has its own Snowflake table, so each .sql file holds only that firm's
+households. Its DELETE also covers the other firms' ids, which clears out any
+stale copy of another firm's rows, and it comes first, so a rerun does not double
+the rows. Run the .sql files as a role that can write, not the read-only service
+role. Both firms share one Salesforce org, so the CSV is imported once; Firm__c
+says which firm each account belongs to.
 
-and prints the "expect" lines to put in firms/*.json once they are loaded.
+It also prints the "expect" lines to put in firms/*.json once everything is loaded.
 
-Run with: python3 tests/make_seed.py [DATABASE.SCHEMA.TABLE]
+Run with: python3 tests/make_seed.py
 """
 
 import csv
 import json
-import re
-import sys
 from pathlib import Path
 
 REPO_DIR = Path(__file__).resolve().parent.parent
-TABLE = sys.argv[1] if len(sys.argv) > 1 else "ADVISOR_LAB.PUBLIC.POSITIONS"
-if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_$]*(\.[A-Za-z_][A-Za-z0-9_$]*){0,2}", TABLE):
-    raise SystemExit(f"Not a table name: {TABLE!r}")
+TABLE_BY_FIRM = {"a": "ADVISOR_LAB.PUBLIC.POSITIONS", "b": "ADVISOR_LAB_B.PUBLIC.POSITIONS"}
 
 households = json.loads((REPO_DIR / "tests" / "households.json").read_text())
-# Households marked "live" are already loaded; they are listed only for the expect lines.
+# Households marked "live" are already loaded; they are listed only for the expect lines
+# and so that another firm's file clears out any copy of them.
 to_load = [h for h in households if not h.get("live")]
 seed_dir = REPO_DIR / "seed"
 seed_dir.mkdir(exist_ok=True)
 
-ids = ", ".join(f"'{h['id']}'" for h in to_load)
-lines = [
-    f"-- Made-up households for {TABLE}. Run once as a role that can write to it, not the",
-    "-- read-only service role. The DELETE comes first, so a rerun does not double the rows.",
-    f"DELETE FROM {TABLE} WHERE CLIENT_KEY IN ({ids});",
-]
-for household in to_load:
-    for asset_class, value, target in household["positions"]:
-        lines.append(
-            f"INSERT INTO {TABLE} (CLIENT_KEY, ASSET_CLASS, MARKET_VALUE, TARGET_PCT) "
-            f"VALUES ('{household['id']}', '{asset_class}', {value}, {target});"
-        )
-sql_file = seed_dir / f"{TABLE.replace('.', '_')}.sql"
-sql_file.write_text("\n".join(lines) + "\n")
+
+def quoted(ids):
+    return ", ".join(f"'{client_id}'" for client_id in ids)
+
+
+for old_file in seed_dir.glob("*.sql"):
+    old_file.unlink()
+sql_files = []
+for firm_name, table in TABLE_BY_FIRM.items():
+    own = [h for h in to_load if h["firm"] == firm_name]
+    stale_ids = [h["id"] for h in own] + [h["id"] for h in households if h["firm"] != firm_name]
+    lines = [
+        f"-- Made-up households of firm {firm_name} for {table}. Run once as a role that can write",
+        "-- to it, not the read-only service role. The DELETE comes first, so a rerun does not",
+        "-- double the rows, and it also removes any copy of another firm's households.",
+        f"DELETE FROM {table} WHERE CLIENT_KEY IN ({quoted(stale_ids)});",
+    ]
+    for household in own:
+        for asset_class, value, target in household["positions"]:
+            lines.append(
+                f"INSERT INTO {table} (CLIENT_KEY, ASSET_CLASS, MARKET_VALUE, TARGET_PCT) "
+                f"VALUES ('{household['id']}', '{asset_class}', {value}, {target});"
+            )
+    sql_file = seed_dir / f"{table.replace('.', '_')}.sql"
+    sql_file.write_text("\n".join(lines) + "\n")
+    sql_files.append(sql_file)
 
 with open(seed_dir / "salesforce_accounts.csv", "w", newline="") as handle:
     writer = csv.writer(handle)
-    writer.writerow(["Name", "AccountNumber"])
+    writer.writerow(["Name", "AccountNumber", "Firm__c"])
     for household in to_load:
-        writer.writerow([household["name"], household["id"]])
+        writer.writerow([household["name"], household["id"], household["firm"]])
 
-print(f"Wrote {sql_file} and {seed_dir / 'salesforce_accounts.csv'}\n")
-print('After loading, add these to the "expect" of each firm file:')
+print(
+    "Wrote "
+    + ", ".join(str(f) for f in sql_files)
+    + f" and {seed_dir / 'salesforce_accounts.csv'}\n"
+)
+print('After loading, put these in the "expect" of each firm file:')
 for firm_file in sorted((REPO_DIR / "firms").glob("*.json")):
     limit = json.loads(firm_file.read_text())["limit_points"]
-    wanted = {h["id"]: h["expect"]["decision"][str(limit)] for h in households}
+    wanted = {
+        h["id"]: h["expect"]["decision"][str(limit)]
+        for h in households
+        if h["firm"] == firm_file.stem
+    }
     print(f"  {firm_file.name} (limit {limit}): {json.dumps(wanted)}")
