@@ -71,12 +71,11 @@ def _query_salesforce(soql):
     """
     global _token
     for attempt in (1, 2):
-        if _token is None:
-            _token = _sign_in()
+        token = salesforce_token()
         response = httpx.get(
-            f"{_token['instance_url']}/services/data/{SALESFORCE_API_VERSION}/query",
+            f"{token['instance_url']}/services/data/{SALESFORCE_API_VERSION}/query",
             params={"q": soql},
-            headers={"Authorization": f"Bearer {_token['access_token']}"},
+            headers={"Authorization": f"Bearer {token['access_token']}"},
             timeout=HTTP_TIMEOUT_SECONDS,
         )
         if response.status_code == 401 and attempt == 1:
@@ -84,6 +83,30 @@ def _query_salesforce(soql):
             continue
         response.raise_for_status()
         return response.json()["records"]
+
+
+def salesforce_token():
+    """The Salesforce access token for this process: signs in the first time, then reuses it.
+
+    The setup checks use it to ask who the login is. Queries go through query_accounts.
+    """
+    global _token
+    if _token is None:
+        _token = _sign_in()
+    return _token
+
+
+def store_salesforce_login(settings):
+    """Save a new salesforce.json (login_url, client_id, refresh_token) for this firm.
+
+    Used once, when a firm is onboarded. It takes the same lock as _sign_in, so it cannot
+    overwrite a token that a running server has just rotated.
+    """
+    path = _settings_path("salesforce")
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with open(path.with_name("salesforce.lock"), "w") as lock_file:
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
+        _save_settings("salesforce", settings)
 
 
 def query_snowflake(sql, *params):
