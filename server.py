@@ -63,9 +63,14 @@ def check_drift(client_id: str) -> dict:
     positions = connect.query_snowflake(POSITIONS_QUERY, client_id)
     if not positions:
         return {"id": client_id, "decision": "NO DATA"}
+    
+    try:
+        drift_points = drift_by_asset_class(positions)
+    except ValueError as error:
+        return {"id": client_id, "decision": "DATA ERROR", "reason": str(error)}
 
-    drift_points = drift_by_asset_class(positions)
     limit = FIRM["limit_points"]
+
     needs_call = any(abs(points) > limit for points in drift_points.values())
     return {
         "id": client_id,
@@ -84,13 +89,18 @@ def drift_by_asset_class(positions):
     is made on the same number the advisor sees.
     """
     total_value = sum(float(market_value) for _, market_value, _ in positions)
+    if total_value <= 0:
+        raise ValueError("positions total zero")
+
     value_by_class = {}
     target_by_class = {}
     for asset_class, market_value, target_pct in positions:
         value_by_class[asset_class] = value_by_class.get(asset_class, 0) + float(market_value)
-        target_by_class[asset_class] = float(target_pct)
+        target = float(target_pct)
+        if target_by_class.setdefault(asset_class, target) != target:
+            raise ValueError(f"{asset_class} has more than one target")          
     return {
-        asset_class: round(value / total_value * 100 - target_by_class[asset_class], 1)
+        asset_class: round(value / total_value * 100 - target_by_class[asset_class], 4)
         for asset_class, value in value_by_class.items()
     }
 
@@ -99,7 +109,7 @@ def audit(tool, client_id=""):
     """Append a line to the audit log: when, which tool, which household."""
     AUDIT_LOG.parent.mkdir(exist_ok=True)
     with open(AUDIT_LOG, "a") as log_file:
-        log_file.write(f"{datetime.now():%Y-%m-%d %H:%M:%S} {tool} {client_id}\n")
+        log_file.write(f"{datetime.now():%Y-%m-%d %H:%M:%S} {tool} {json.dumps(client_id)}\n")
 
 
 if __name__ == "__main__":
