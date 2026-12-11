@@ -2,7 +2,7 @@
 
 **Which households do I need to call this week?**
 
-A Claude Code plugin for a financial advisor. It compares each household's stock, bond and cash mix with its target, says who to call, and drafts a follow-up that a person approves.
+A Claude Code plugin for a financial advisor. It compares each household's stock, bond and cash mix with its target, and says who to call.
 
 ## What it will answer
 
@@ -10,15 +10,14 @@ A Claude Code plugin for a financial advisor. It compares each household's stock
 
 ## How it works
 
-![The advisor asks, a skill guides Claude, narrow tools read Salesforce and Snowflake, and a person approves the draft](docs/img/flow.svg)
+![The advisor asks, a skill guides Claude, and narrow tools read Salesforce and Snowflake. A draft follow-up with human approval is planned.](docs/img/flow.svg)
 
 - **Code does the math.** The AI explains the numbers and never works them out.
 - **Read only.** No tool can trade or change a record.
-- **A person approves.** The AI can draft a follow-up, but cannot approve it.
 - **One settings file per firm.** A different limit needs no code change.
 
 ## Status
 
-In development. Working now: two read-only tools, the skill, per-firm limits and an audit log. Next: a follow-up draft with human approval, and automated checks. See the project scope."
+In development. Working now: two read-only tools, the skill, per-firm limits and an audit log. Next: a follow-up draft with human approval, and automated checks. See the [project scope](docs/SCOPE.md).
 
 > Practice project on made-up data. Not production work.
