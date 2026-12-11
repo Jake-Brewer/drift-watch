@@ -18,6 +18,6 @@ A Claude Code plugin for a financial advisor. It compares each household's stock
 
 ## Status
 
-In development. Working now: two read-only tools, the skill, per-firm limits and an audit log. An offline check of the decisions (`uv run tests/check.py`) runs before the demo starts. Next: a follow-up draft with human approval. See the [project scope](docs/SCOPE.md).
+In development. Working now: two read-only tools, the skill, per-firm limits and an audit log. An offline check of the decisions (`uv run tests/check.py`) runs before the demo starts. Next: a follow-up draft with human approval. The same skill and read-only server also run under LangChain and LangGraph (`agent/langgraph_review.py`; `uv run setup/check_agent.py` checks the wiring with no API key). See the [project scope](docs/SCOPE.md).
 
 > Practice project on made-up data. Not production work.
