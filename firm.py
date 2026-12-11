@@ -8,7 +8,7 @@ name come all of the firm's own places:
     log/<firm>/calls.log     its audit log
 
 so one firm's server does not read another firm's credentials or write to its log,
-unless a folder is deliberately linked to another's (the demo does this for firm b).
+unless a file is deliberately linked to another's (the demo does this for Salesforce only).
 <settings> is ~/.config/advisor-desk unless ADVISOR_CONFIG_DIR names another.
 """
 

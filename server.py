@@ -59,8 +59,8 @@ def check_drift(client_id: str) -> dict:
     """
     audit("check_drift", client_id)
     # The id comes from the AI, so check it against this firm's own list before using it.
-    # A second lock: each firm's own credentials are the first. Where firms share a login, as in
-    # the demo, this check does not keep them apart.
+    # A second lock: each firm's own credentials are the first. Salesforce is one shared login in
+    # the demo, so this check does not keep the firms' household lists apart there.
     if client_id not in {household["id"] for household in fetch_households()}:
         return {"id": client_id, "decision": "UNKNOWN HOUSEHOLD"}
 

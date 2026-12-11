@@ -7,10 +7,10 @@ live outside the repo, in a folder of their own for each firm (see firm.py):
         salesforce.json   login_url, client_id, refresh_token
         snowflake.json    account, user, key_file, role, warehouse, positions_table
 
-A firm's folder can hold links to another firm's files, to share one login. That
-is for the demo only, which has a single Salesforce org: Salesforce retires the
-old refresh token each time it issues a new one, so two separate copies of the
-same login would lock each other out.
+Each firm has its own Snowflake user, role, key and table. Only salesforce.json is
+shared: firm b's folder links to firm a's, because the demo has a single Salesforce
+org, and Salesforce retires the old refresh token each time it issues a new one, so
+two separate copies of the same login would lock each other out.
 """
 
 import fcntl
