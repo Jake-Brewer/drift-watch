@@ -1,11 +1,16 @@
 """Connections to the two practice systems, Salesforce and Snowflake.
 
-Each system's sign-in settings are a JSON file. To keep secrets out of git, the
-folder is outside the repo: ~/.config/advisor-desk, unless ADVISOR_CONFIG_DIR
-names another.
+Each system's sign-in settings are a JSON file. To keep secrets out of git, they
+live outside the repo, in a folder of their own for each firm (see firm.py):
 
-    salesforce.json   login_url, client_id, refresh_token
-    snowflake.json    account, user, key_file, role, warehouse
+    ~/.config/advisor-desk/<firm>/
+        salesforce.json   login_url, client_id, refresh_token
+        snowflake.json    account, user, key_file, role, warehouse
+
+A firm's folder can hold links to another firm's files, to share one login. That
+is for the demo only, which has a single Salesforce org: Salesforce retires the
+old refresh token each time it issues a new one, so two separate copies of the
+same login would lock each other out.
 """
 
 import fcntl
@@ -13,12 +18,12 @@ import json
 import logging
 import os
 import tempfile
-from pathlib import Path
 
 import httpx
 import snowflake.connector
 
-CONFIG_DIR = Path(os.environ.get("ADVISOR_CONFIG_DIR") or Path.home() / ".config" / "advisor-desk")
+import firm
+
 SALESFORCE_API_VERSION = "v62.0"
 HTTP_TIMEOUT_SECONDS = 30
 
@@ -67,7 +72,9 @@ def _sign_in():
     lets only one process refresh at a time, so two never spend the same token,
     and the new token is saved before the next process can read the settings.
     """
-    with open(CONFIG_DIR / "salesforce.lock", "w") as lock_file:
+    # The lock sits beside the real settings file, so firms that share a login share a lock.
+    lock_path = _settings_path("salesforce").with_name("salesforce.lock")
+    with open(lock_path, "w") as lock_file:
         fcntl.flock(lock_file, fcntl.LOCK_EX)  # released when the file closes
         settings = _load_settings("salesforce")
         response = httpx.post(
@@ -88,7 +95,7 @@ def _sign_in():
 
 def _load_settings(system):
     """Read `<system>.json` from the settings folder."""
-    return json.loads((CONFIG_DIR / f"{system}.json").read_text())
+    return json.loads(_settings_path(system).read_text())
 
 
 def _save_settings(system, settings):
@@ -96,8 +103,15 @@ def _save_settings(system, settings):
 
     Writing a temporary file and renaming it means a crash cannot leave a
     half-written file. `mkstemp` also keeps the file readable by its owner only.
+    A link is followed, so the real file is updated and the link stays a link.
     """
-    handle, temp_path = tempfile.mkstemp(dir=CONFIG_DIR)
+    path = _settings_path(system)
+    handle, temp_path = tempfile.mkstemp(dir=path.parent)
     with os.fdopen(handle, "w") as temp_file:
         json.dump(settings, temp_file)
-    os.replace(temp_path, CONFIG_DIR / f"{system}.json")
+    os.replace(temp_path, path)
+
+
+def _settings_path(system):
+    """Where `<system>.json` really is: this firm's folder, or wherever a link leads."""
+    return (firm.CONFIG_DIR / f"{system}.json").resolve()

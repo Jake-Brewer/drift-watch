@@ -55,6 +55,7 @@ A household gets a **CALL** when any asset class is more than the firm's limit o
 ## Needed before real use
 
 - Each advisor signs in as themselves and sees only their own households
+- Each firm's data kept apart by the databases themselves (its own Salesforce org and a Snowflake role that can only see its rows), not only by the code. In this demo both firms read one org and one login
 - Approval in its own screen, not a terminal
 - A log the app cannot edit
 - Tests that the skill triggers on varied wording
