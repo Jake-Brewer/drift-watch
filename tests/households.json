@@ -71,6 +71,454 @@
  },
  {
   "id": "C003",
+  "name": "Okafor Household",
+  "firm": "a",
+  "positions": [
+   [
+    "stocks",
+    1310000,
+    60
+   ],
+   [
+    "bonds",
+    705000,
+    35
+   ],
+   [
+    "cash",
+    85000,
+    5
+   ]
+  ],
+  "expect": {
+   "drift": {
+    "stocks": 2.381,
+    "bonds": -1.4286,
+    "cash": -0.9524
+   },
+   "decision": {
+    "5": "NO CALL"
+   }
+  }
+ },
+ {
+  "id": "C004",
+  "name": "Nakamura Household",
+  "firm": "a",
+  "positions": [
+   [
+    "stocks",
+    1320000,
+    70
+   ],
+   [
+    "bonds",
+    275000,
+    25
+   ],
+   [
+    "cash",
+    55000,
+    5
+   ]
+  ],
+  "expect": {
+   "drift": {
+    "stocks": 10.0,
+    "bonds": -8.3333,
+    "cash": -1.6667
+   },
+   "decision": {
+    "5": "CALL"
+   }
+  }
+ },
+ {
+  "id": "C005",
+  "name": "Brennan-Hale Household",
+  "firm": "a",
+  "positions": [
+   [
+    "stocks",
+    268000,
+    40
+   ],
+   [
+    "bonds",
+    300000,
+    50
+   ],
+   [
+    "cash",
+    72000,
+    10
+   ]
+  ],
+  "expect": {
+   "drift": {
+    "stocks": 1.875,
+    "bonds": -3.125,
+    "cash": 1.25
+   },
+   "decision": {
+    "5": "NO CALL"
+   }
+  }
+ },
+ {
+  "id": "C006",
+  "name": "Castellanos Household",
+  "firm": "a",
+  "positions": [
+   [
+    "stocks",
+    655000,
+    60
+   ],
+   [
+    "bonds",
+    270000,
+    35
+   ],
+   [
+    "cash",
+    55000,
+    5
+   ]
+  ],
+  "expect": {
+   "drift": {
+    "stocks": 6.8367,
+    "bonds": -7.449,
+    "cash": 0.6122
+   },
+   "decision": {
+    "5": "CALL"
+   }
+  }
+ },
+ {
+  "id": "C007",
+  "name": "Whitfield Household",
+  "firm": "a",
+  "positions": [
+   [
+    "stocks",
+    1190000,
+    50
+   ],
+   [
+    "bonds",
+    1000000,
+    40
+   ],
+   [
+    "cash",
+    260000,
+    10
+   ]
+  ],
+  "expect": {
+   "drift": {
+    "stocks": -1.4286,
+    "bonds": 0.8163,
+    "cash": 0.6122
+   },
+   "decision": {
+    "5": "NO CALL"
+   }
+  }
+ },
+ {
+  "id": "C008",
+  "name": "Adeyemi-Lindqvist Household",
+  "firm": "a",
+  "positions": [
+   [
+    "stocks",
+    300000,
+    60
+   ],
+   [
+    "bonds",
+    135000,
+    35
+   ],
+   [
+    "cash",
+    20000,
+    5
+   ]
+  ],
+  "expect": {
+   "drift": {
+    "stocks": 5.9341,
+    "bonds": -5.3297,
+    "cash": -0.6044
+   },
+   "decision": {
+    "5": "CALL"
+   }
+  }
+ },
+ {
+  "id": "C009",
+  "name": "Pereira Household",
+  "firm": "a",
+  "positions": [
+   [
+    "stocks",
+    205000,
+    30
+   ],
+   [
+    "bonds",
+    400000,
+    55
+   ],
+   [
+    "cash",
+    115000,
+    15
+   ]
+  ],
+  "expect": {
+   "drift": {
+    "stocks": -1.5278,
+    "bonds": 0.5556,
+    "cash": 0.9722
+   },
+   "decision": {
+    "5": "NO CALL"
+   }
+  }
+ },
+ {
+  "id": "B001",
+  "name": "Aldridge Household",
+  "firm": "b",
+  "positions": [
+   [
+    "stocks",
+    733000,
+    60
+   ],
+   [
+    "bonds",
+    417000,
+    35
+   ],
+   [
+    "cash",
+    50000,
+    5
+   ]
+  ],
+  "expect": {
+   "drift": {
+    "stocks": 1.0833,
+    "bonds": -0.25,
+    "cash": -0.8333
+   },
+   "decision": {
+    "2": "NO CALL"
+   }
+  }
+ },
+ {
+  "id": "B002",
+  "name": "Mbeki-Torres Household",
+  "firm": "b",
+  "positions": [
+   [
+    "stocks",
+    480000,
+    50
+   ],
+   [
+    "bonds",
+    340000,
+    45
+   ],
+   [
+    "cash",
+    40000,
+    5
+   ]
+  ],
+  "expect": {
+   "drift": {
+    "stocks": 5.814,
+    "bonds": -5.4651,
+    "cash": -0.3488
+   },
+   "decision": {
+    "2": "CALL"
+   }
+  }
+ },
+ {
+  "id": "B003",
+  "name": "Sorensen Household",
+  "firm": "b",
+  "positions": [
+   [
+    "stocks",
+    2190000,
+    70
+   ],
+   [
+    "bonds",
+    780000,
+    25
+   ],
+   [
+    "cash",
+    130000,
+    5
+   ]
+  ],
+  "expect": {
+   "drift": {
+    "stocks": 0.6452,
+    "bonds": 0.1613,
+    "cash": -0.8065
+   },
+   "decision": {
+    "2": "NO CALL"
+   }
+  }
+ },
+ {
+  "id": "B004",
+  "name": "Takahashi Household",
+  "firm": "b",
+  "positions": [
+   [
+    "stocks",
+    230000,
+    40
+   ],
+   [
+    "bonds",
+    255000,
+    50
+   ],
+   [
+    "cash",
+    35000,
+    10
+   ]
+  ],
+  "expect": {
+   "drift": {
+    "stocks": 4.2308,
+    "bonds": -0.9615,
+    "cash": -3.2692
+   },
+   "decision": {
+    "2": "CALL"
+   }
+  }
+ },
+ {
+  "id": "B005",
+  "name": "Duarte Household",
+  "firm": "b",
+  "positions": [
+   [
+    "stocks",
+    900000,
+    60
+   ],
+   [
+    "bonds",
+    520000,
+    35
+   ],
+   [
+    "cash",
+    60000,
+    5
+   ]
+  ],
+  "expect": {
+   "drift": {
+    "stocks": 0.8108,
+    "bonds": 0.1351,
+    "cash": -0.9459
+   },
+   "decision": {
+    "2": "NO CALL"
+   }
+  }
+ },
+ {
+  "id": "B006",
+  "name": "Vasquez-Reid Household",
+  "firm": "b",
+  "positions": [
+   [
+    "stocks",
+    215000,
+    55
+   ],
+   [
+    "bonds",
+    170000,
+    40
+   ],
+   [
+    "cash",
+    25000,
+    5
+   ]
+  ],
+  "expect": {
+   "drift": {
+    "stocks": -2.561,
+    "bonds": 1.4634,
+    "cash": 1.0976
+   },
+   "decision": {
+    "2": "CALL"
+   }
+  }
+ },
+ {
+  "id": "B007",
+  "name": "Kowalski Household",
+  "firm": "b",
+  "positions": [
+   [
+    "stocks",
+    440000,
+    45
+   ],
+   [
+    "bonds",
+    435000,
+    45
+   ],
+   [
+    "cash",
+    100000,
+    10
+   ]
+  ],
+  "expect": {
+   "drift": {
+    "stocks": 0.1282,
+    "bonds": -0.3846,
+    "cash": 0.2564
+   },
+   "decision": {
+    "2": "NO CALL"
+   }
+  }
+ },
+ {
+  "id": "TA003",
   "name": "Pat Boundary Household",
   "positions": [
    [
@@ -101,10 +549,11 @@
     "2": "CALL"
    }
   },
-  "firm": "a"
+  "firm": "a",
+  "offline": true
  },
  {
-  "id": "C004",
+  "id": "TA004",
   "name": "Sam JustOver Household",
   "positions": [
    [
@@ -135,10 +584,11 @@
     "2": "CALL"
    }
   },
-  "firm": "a"
+  "firm": "a",
+  "offline": true
  },
  {
-  "id": "C005",
+  "id": "TA005",
   "name": "Robin Underweight Household",
   "positions": [
    [
@@ -169,10 +619,11 @@
     "2": "CALL"
    }
   },
-  "firm": "a"
+  "firm": "a",
+  "offline": true
  },
  {
-  "id": "C006",
+  "id": "TA006",
   "name": "Quinn OnTarget Household",
   "positions": [
    [
@@ -203,10 +654,11 @@
     "2": "NO CALL"
    }
   },
-  "firm": "a"
+  "firm": "a",
+  "offline": true
  },
  {
-  "id": "C007",
+  "id": "TA007",
   "name": "Casey Cash Household",
   "positions": [
    [
@@ -237,10 +689,11 @@
     "2": "CALL"
    }
   },
-  "firm": "a"
+  "firm": "a",
+  "offline": true
  },
  {
-  "id": "C008",
+  "id": "TA008",
   "name": "Jordan MultiHolding Household",
   "positions": [
    [
@@ -286,10 +739,11 @@
     "2": "CALL"
    }
   },
-  "firm": "a"
+  "firm": "a",
+  "offline": true
  },
  {
-  "id": "C009",
+  "id": "TA009",
   "name": "Morgan NoPositions Household",
   "positions": [],
   "expect": {
@@ -299,10 +753,11 @@
     "2": "NO DATA"
    }
   },
-  "firm": "a"
+  "firm": "a",
+  "offline": true
  },
  {
-  "id": "C010",
+  "id": "TA010",
   "name": "Avery ZeroValue Household",
   "positions": [
    [
@@ -329,10 +784,11 @@
    },
    "reason": "positions total zero"
   },
-  "firm": "a"
+  "firm": "a",
+  "offline": true
  },
  {
-  "id": "C011",
+  "id": "TA011",
   "name": "Taylor TwoTargets Household",
   "positions": [
    [
@@ -364,10 +820,11 @@
    },
    "reason": "stocks has more than one target"
   },
-  "firm": "a"
+  "firm": "a",
+  "offline": true
  },
  {
-  "id": "C012",
+  "id": "TA012",
   "name": "Reese SingleHolding Household",
   "positions": [
    [
@@ -398,10 +855,11 @@
     "2": "CALL"
    }
   },
-  "firm": "a"
+  "firm": "a",
+  "offline": true
  },
  {
-  "id": "C013",
+  "id": "TA013",
   "name": "Drew Large Household",
   "positions": [
    [
@@ -432,10 +890,11 @@
     "2": "NO CALL"
    }
   },
-  "firm": "a"
+  "firm": "a",
+  "offline": true
  },
  {
-  "id": "C014",
+  "id": "TA014",
   "name": "Lane Cents Household",
   "positions": [
    [
@@ -466,10 +925,11 @@
     "2": "CALL"
    }
   },
-  "firm": "a"
+  "firm": "a",
+  "offline": true
  },
  {
-  "id": "C015",
+  "id": "TA015",
   "name": "Blake RoundsToLimit Household",
   "positions": [
    [
@@ -500,10 +960,11 @@
     "2": "CALL"
    }
   },
-  "firm": "a"
+  "firm": "a",
+  "offline": true
  },
  {
-  "id": "B001",
+  "id": "TB001",
   "name": "Alex BoundaryTwo Household",
   "firm": "b",
   "positions": [
@@ -533,10 +994,11 @@
    "decision": {
     "2": "NO CALL"
    }
-  }
+  },
+  "offline": true
  },
  {
-  "id": "B002",
+  "id": "TB002",
   "name": "Bailey JustOver Household",
   "firm": "b",
   "positions": [
@@ -566,10 +1028,11 @@
    "decision": {
     "2": "CALL"
    }
-  }
+  },
+  "offline": true
  },
  {
-  "id": "B003",
+  "id": "TB003",
   "name": "Cory OwnTargets Household",
   "firm": "b",
   "positions": [
@@ -599,10 +1062,11 @@
    "decision": {
     "2": "NO CALL"
    }
-  }
+  },
+  "offline": true
  },
  {
-  "id": "B004",
+  "id": "TB004",
   "name": "Devon CashHeavy Household",
   "firm": "b",
   "positions": [
@@ -632,10 +1096,11 @@
    "decision": {
     "2": "CALL"
    }
-  }
+  },
+  "offline": true
  },
  {
-  "id": "B005",
+  "id": "TB005",
   "name": "Ellis NoPositions Household",
   "firm": "b",
   "positions": [],
@@ -644,10 +1109,11 @@
    "decision": {
     "2": "NO DATA"
    }
-  }
+  },
+  "offline": true
  },
  {
-  "id": "B006",
+  "id": "TB006",
   "name": "Frankie TwoTargets Household",
   "firm": "b",
   "positions": [
@@ -678,6 +1144,7 @@
     "2": "DATA ERROR"
    },
    "reason": "bonds has more than one target"
-  }
+  },
+  "offline": true
  }
 ]

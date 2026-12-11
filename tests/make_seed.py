@@ -6,6 +6,8 @@ makes files in seed/ for a person to load with their own write access:
     seed/<table>.sql               one per firm: DELETE then INSERT of that firm's positions
     seed/salesforce_accounts.csv   Name, AccountNumber, Firm__c, for Salesforce's Data Import Wizard
 
+Edge cases marked "offline" in households.json are never written here.
+
 Each firm has its own Snowflake table, so each .sql file holds only that firm's
 households. Its DELETE also covers the other firms' ids, which clears out any
 stale copy of another firm's rows, and it comes first, so a rerun does not double
@@ -25,9 +27,14 @@ from pathlib import Path
 REPO_DIR = Path(__file__).resolve().parent.parent
 TABLE_BY_FIRM = {"a": "ADVISOR_LAB.PUBLIC.POSITIONS", "b": "ADVISOR_LAB_B.PUBLIC.POSITIONS"}
 
-households = json.loads((REPO_DIR / "tests" / "households.json").read_text())
-# Households marked "live" are already loaded; they are listed only for the expect lines
-# and so that another firm's file clears out any copy of them.
+# "offline" households are edge cases for tests/check.py only and are never loaded, so
+# the demo shows only clean, realistic ones. "live" ones are already loaded: they are
+# listed for the expect lines, and so that another firm's file clears out any copy.
+households = [
+    h
+    for h in json.loads((REPO_DIR / "tests" / "households.json").read_text())
+    if not h.get("offline")
+]
 to_load = [h for h in households if not h.get("live")]
 seed_dir = REPO_DIR / "seed"
 seed_dir.mkdir(exist_ok=True)
