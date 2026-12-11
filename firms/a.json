@@ -1,1 +1,14 @@
-{ "limit_points": 5, "expect": { "C001": "CALL", "C002": "NO CALL" } }
+{
+  "limit_points": 5,
+  "expect": {
+    "C001": "CALL",
+    "C002": "NO CALL",
+    "C003": "NO CALL",
+    "C004": "CALL",
+    "C005": "NO CALL",
+    "C006": "CALL",
+    "C007": "NO CALL",
+    "C008": "CALL",
+    "C009": "NO CALL"
+  }
+}
