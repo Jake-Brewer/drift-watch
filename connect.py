@@ -1,0 +1,103 @@
+"""Connections to the two practice systems, Salesforce and Snowflake.
+
+Each system's sign-in settings are a JSON file. To keep secrets out of git, the
+folder is outside the repo: ~/.config/advisor-desk, unless ADVISOR_CONFIG_DIR
+names another.
+
+    salesforce.json   login_url, client_id, refresh_token
+    snowflake.json    account, user, key_file, role, warehouse
+"""
+
+import fcntl
+import json
+import logging
+import os
+import tempfile
+from pathlib import Path
+
+import httpx
+import snowflake.connector
+
+CONFIG_DIR = Path(os.environ.get("ADVISOR_CONFIG_DIR") or Path.home() / ".config" / "advisor-desk")
+SALESFORCE_API_VERSION = "v62.0"
+HTTP_TIMEOUT_SECONDS = 30
+
+# The Snowflake driver logs routine activity at INFO, which would clutter our output.
+logging.getLogger("snowflake").setLevel(logging.WARNING)
+
+
+def query_salesforce(soql):
+    """Run a SOQL query and return its records.
+
+    Only the first page of results is returned, which is plenty for the practice data.
+    """
+    token = _sign_in()
+    response = httpx.get(
+        f"{token['instance_url']}/services/data/{SALESFORCE_API_VERSION}/query",
+        params={"q": soql},
+        headers={"Authorization": f"Bearer {token['access_token']}"},
+        timeout=HTTP_TIMEOUT_SECONDS,
+    )
+    response.raise_for_status()
+    return response.json()["records"]
+
+
+def query_snowflake(sql, *params):
+    """Run a query, filling each `?` in `sql` from `params`, and return all rows.
+
+    Signs in as a service user with a key pair, not a password. Nothing here
+    stops a write: read-only access comes from the role named in the settings.
+    """
+    settings = _load_settings("snowflake")
+    with snowflake.connector.connect(
+        account=settings["account"],
+        user=settings["user"],
+        private_key_file=settings["key_file"],
+        role=settings["role"],
+        warehouse=settings["warehouse"],
+        paramstyle="qmark",
+    ) as connection:
+        return connection.cursor().execute(sql, params).fetchall()
+
+
+def _sign_in():
+    """Trade the stored refresh token for a short-lived Salesforce access token.
+
+    Salesforce may rotate the refresh token, which retires the old one. The lock
+    lets only one process refresh at a time, so two never spend the same token,
+    and the new token is saved before the next process can read the settings.
+    """
+    with open(CONFIG_DIR / "salesforce.lock", "w") as lock_file:
+        fcntl.flock(lock_file, fcntl.LOCK_EX)  # released when the file closes
+        settings = _load_settings("salesforce")
+        response = httpx.post(
+            f"{settings['login_url']}/services/oauth2/token",
+            data={
+                "grant_type": "refresh_token",
+                "client_id": settings["client_id"],
+                "refresh_token": settings["refresh_token"],
+            },
+            timeout=HTTP_TIMEOUT_SECONDS,
+        )
+        response.raise_for_status()
+        token = response.json()
+        if token.get("refresh_token"):
+            _save_settings("salesforce", {**settings, "refresh_token": token["refresh_token"]})
+        return token
+
+
+def _load_settings(system):
+    """Read `<system>.json` from the settings folder."""
+    return json.loads((CONFIG_DIR / f"{system}.json").read_text())
+
+
+def _save_settings(system, settings):
+    """Replace `<system>.json` in one step.
+
+    Writing a temporary file and renaming it means a crash cannot leave a
+    half-written file. `mkstemp` also keeps the file readable by its owner only.
+    """
+    handle, temp_path = tempfile.mkstemp(dir=CONFIG_DIR)
+    with os.fdopen(handle, "w") as temp_file:
+        json.dump(settings, temp_file)
+    os.replace(temp_path, CONFIG_DIR / f"{system}.json")

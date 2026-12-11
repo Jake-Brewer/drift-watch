@@ -1,0 +1,101 @@
+# /// script
+# dependencies = ["mcp>=1.27,<2", "httpx", "snowflake-connector-python"]
+# ///
+"""Drift Watch MCP server: the narrow, read-only tools the AI may call.
+
+All arithmetic and the CALL / NO CALL decision happen here, so the AI never
+works out a number. The FIRM environment variable picks whose rules apply, by
+naming a file in firms/ (default "a").
+
+A household's id is its Salesforce AccountNumber, which is also its CLIENT_KEY
+in Snowflake.
+
+Run with: uv run server.py
+"""
+
+import json
+import os
+from datetime import datetime
+from pathlib import Path
+
+from mcp.server.fastmcp import FastMCP
+
+import connect
+
+REPO_DIR = Path(__file__).parent
+AUDIT_LOG = REPO_DIR / "log" / "calls.log"
+
+# Read at start-up: a missing file or invalid JSON stops the server right away.
+FIRM_FILE = REPO_DIR / "firms" / f"{os.environ.get('FIRM', 'a')}.json"
+FIRM = json.loads(FIRM_FILE.read_text())
+
+HOUSEHOLDS_QUERY = "SELECT AccountNumber, Name FROM Account ORDER BY Name"
+POSITIONS_QUERY = (
+    "SELECT ASSET_CLASS, MARKET_VALUE, TARGET_PCT "
+    "FROM ADVISOR_LAB.PUBLIC.POSITIONS WHERE CLIENT_KEY = ?"
+)
+
+mcp = FastMCP("drift")
+
+
+# A tool's docstring is the description the AI reads, so write it for that reader.
+@mcp.tool()
+def list_households() -> list[dict]:
+    """List every household's id and name.
+
+    Use this to find the id that check_drift needs.
+    """
+    audit("list_households")
+    records = connect.query_salesforce(HOUSEHOLDS_QUERY)
+    return [{"id": record["AccountNumber"], "name": record["Name"]} for record in records]
+
+
+@mcp.tool()
+def check_drift(client_id: str) -> dict:
+    """Check whether one household has drifted far enough from target to call.
+
+    Returns drift_points for each asset class (positive means over target), the
+    firm's limit, and a decision: CALL if any asset class is more than the limit
+    off target, otherwise NO CALL. NO DATA means the id has no positions.
+    Report these numbers as given; do not recalculate them.
+    """
+    audit("check_drift", client_id)
+    positions = connect.query_snowflake(POSITIONS_QUERY, client_id)
+    if not positions:
+        return {"id": client_id, "decision": "NO DATA"}
+
+    drift_points = drift_by_asset_class(positions)
+    limit = FIRM["limit_points"]
+    needs_call = any(abs(points) > limit for points in drift_points.values())
+    return {
+        "id": client_id,
+        "drift_points": drift_points,
+        "limit": limit,
+        "decision": "CALL" if needs_call else "NO CALL",
+    }
+
+
+def drift_by_asset_class(positions):
+    """Return how many points each asset class is over (+) or under (-) target.
+
+    `positions` holds (asset_class, market_value, target_pct) rows. There must be
+    exactly one row per asset class; this is not checked. Drift is
+    rounded to one decimal here, so the decision is made on the same number the
+    advisor sees.
+    """
+    total_value = sum(float(market_value) for _, market_value, _ in positions)
+    return {
+        asset_class: round(float(market_value) / total_value * 100 - float(target_pct), 1)
+        for asset_class, market_value, target_pct in positions
+    }
+
+
+def audit(tool, client_id=""):
+    """Append a line to the audit log: when, which tool, which household."""
+    AUDIT_LOG.parent.mkdir(exist_ok=True)
+    with open(AUDIT_LOG, "a") as log_file:
+        log_file.write(f"{datetime.now():%Y-%m-%d %H:%M:%S} {tool} {client_id}\n")
+
+
+if __name__ == "__main__":
+    mcp.run()
