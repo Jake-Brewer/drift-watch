@@ -5,7 +5,7 @@ live outside the repo, in a folder of their own for each firm (see firm.py):
 
     ~/.config/advisor-desk/<firm>/
         salesforce.json   login_url, client_id, refresh_token
-        snowflake.json    account, user, key_file, role, warehouse
+        snowflake.json    account, user, key_file, role, warehouse, positions_table
 
 A firm's folder can hold links to another firm's files, to share one login. That
 is for the demo only, which has a single Salesforce org: Salesforce retires the
@@ -17,6 +17,7 @@ import fcntl
 import json
 import logging
 import os
+import re
 import tempfile
 
 import httpx
@@ -26,6 +27,9 @@ import firm
 
 SALESFORCE_API_VERSION = "v62.0"
 HTTP_TIMEOUT_SECONDS = 30
+
+# DATABASE.SCHEMA.TABLE, or fewer parts. Quoted names are not supported.
+TABLE_NAME_PATTERN = re.compile(r"[A-Za-z_][A-Za-z0-9_$]*(\.[A-Za-z_][A-Za-z0-9_$]*){0,2}")
 
 # The Snowflake driver logs routine activity at INFO, which would clutter our output.
 logging.getLogger("snowflake").setLevel(logging.WARNING)
@@ -63,6 +67,22 @@ def query_snowflake(sql, *params):
         paramstyle="qmark",
     ) as connection:
         return connection.cursor().execute(sql, params).fetchall()
+
+
+def snowflake_table(setting):
+    """Return the table name this firm's snowflake.json gives under `setting`.
+
+    Each firm has its own Snowflake, so its database and schema names differ. A
+    bind `?` cannot stand in for a table name, so the name is checked here before
+    anyone puts it into a query. It comes from the settings file, never from the AI.
+    """
+    name = _load_settings("snowflake").get(setting)
+    if not name or not TABLE_NAME_PATTERN.fullmatch(name):
+        raise SystemExit(
+            f"snowflake.json for firm {firm.NAME!r} needs {setting!r}, "
+            f"a table name like DATABASE.SCHEMA.TABLE (got {name!r})"
+        )
+    return name
 
 
 def _sign_in():

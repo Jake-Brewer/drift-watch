@@ -24,9 +24,11 @@ import connect
 import firm
 
 HOUSEHOLDS_QUERY = "SELECT AccountNumber, Name FROM Account ORDER BY Name"
+# Each firm's Snowflake names its own table, so the name is read from that firm's settings at
+# start-up: a missing or malformed name stops the server before any tool runs.
 POSITIONS_QUERY = (
     "SELECT ASSET_CLASS, MARKET_VALUE, TARGET_PCT "
-    "FROM ADVISOR_LAB.PUBLIC.POSITIONS WHERE CLIENT_KEY = ?"
+    f"FROM {connect.snowflake_table('positions_table')} WHERE CLIENT_KEY = ?"
 )
 
 mcp = FastMCP("drift")
