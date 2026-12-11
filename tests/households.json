@@ -1,0 +1,422 @@
+[
+ {
+  "id": "C003",
+  "name": "Pat Boundary Household",
+  "positions": [
+   [
+    "stocks",
+    650000,
+    60
+   ],
+   [
+    "bonds",
+    300000,
+    35
+   ],
+   [
+    "cash",
+    50000,
+    5
+   ]
+  ],
+  "expect": {
+   "note": "drift exactly at the limit of 5 is not over it",
+   "drift": {
+    "stocks": 5,
+    "bonds": -5,
+    "cash": 0
+   },
+   "decision": {
+    "5": "NO CALL",
+    "2": "CALL"
+   }
+  }
+ },
+ {
+  "id": "C004",
+  "name": "Sam JustOver Household",
+  "positions": [
+   [
+    "stocks",
+    651000,
+    60
+   ],
+   [
+    "bonds",
+    299000,
+    35
+   ],
+   [
+    "cash",
+    50000,
+    5
+   ]
+  ],
+  "expect": {
+   "note": "just over the limit of 5",
+   "drift": {
+    "stocks": 5.1,
+    "bonds": -5.1,
+    "cash": 0
+   },
+   "decision": {
+    "5": "CALL",
+    "2": "CALL"
+   }
+  }
+ },
+ {
+  "id": "C005",
+  "name": "Robin Underweight Household",
+  "positions": [
+   [
+    "stocks",
+    490000,
+    60
+   ],
+   [
+    "bonds",
+    460000,
+    35
+   ],
+   [
+    "cash",
+    50000,
+    5
+   ]
+  ],
+  "expect": {
+   "note": "stocks far under target; bonds over",
+   "drift": {
+    "stocks": -11,
+    "bonds": 11,
+    "cash": 0
+   },
+   "decision": {
+    "5": "CALL",
+    "2": "CALL"
+   }
+  }
+ },
+ {
+  "id": "C006",
+  "name": "Quinn OnTarget Household",
+  "positions": [
+   [
+    "stocks",
+    600000,
+    60
+   ],
+   [
+    "bonds",
+    350000,
+    35
+   ],
+   [
+    "cash",
+    50000,
+    5
+   ]
+  ],
+  "expect": {
+   "note": "exactly on target",
+   "drift": {
+    "stocks": 0,
+    "bonds": 0,
+    "cash": 0
+   },
+   "decision": {
+    "5": "NO CALL",
+    "2": "NO CALL"
+   }
+  }
+ },
+ {
+  "id": "C007",
+  "name": "Casey Cash Household",
+  "positions": [
+   [
+    "stocks",
+    570000,
+    60
+   ],
+   [
+    "bonds",
+    330000,
+    35
+   ],
+   [
+    "cash",
+    100000,
+    5
+   ]
+  ],
+  "expect": {
+   "note": "only cash is at 5; others inside 5 but past 2",
+   "drift": {
+    "stocks": -3,
+    "bonds": -2,
+    "cash": 5
+   },
+   "decision": {
+    "5": "NO CALL",
+    "2": "CALL"
+   }
+  }
+ },
+ {
+  "id": "C008",
+  "name": "Jordan MultiHolding Household",
+  "positions": [
+   [
+    "stocks",
+    360000,
+    60
+   ],
+   [
+    "stocks",
+    200000,
+    60
+   ],
+   [
+    "stocks",
+    100000,
+    60
+   ],
+   [
+    "bonds",
+    190000,
+    35
+   ],
+   [
+    "bonds",
+    100000,
+    35
+   ],
+   [
+    "cash",
+    50000,
+    5
+   ]
+  ],
+  "expect": {
+   "note": "several holdings per asset class are added together",
+   "drift": {
+    "stocks": 6,
+    "bonds": -6,
+    "cash": 0
+   },
+   "decision": {
+    "5": "CALL",
+    "2": "CALL"
+   }
+  }
+ },
+ {
+  "id": "C009",
+  "name": "Morgan NoPositions Household",
+  "positions": [],
+  "expect": {
+   "note": "in Salesforce, no rows in Snowflake",
+   "decision": {
+    "5": "NO DATA",
+    "2": "NO DATA"
+   }
+  }
+ },
+ {
+  "id": "C010",
+  "name": "Avery ZeroValue Household",
+  "positions": [
+   [
+    "stocks",
+    0,
+    60
+   ],
+   [
+    "bonds",
+    0,
+    35
+   ],
+   [
+    "cash",
+    0,
+    5
+   ]
+  ],
+  "expect": {
+   "note": "every value zero",
+   "decision": {
+    "5": "DATA ERROR",
+    "2": "DATA ERROR"
+   },
+   "reason": "positions total zero"
+  }
+ },
+ {
+  "id": "C011",
+  "name": "Taylor TwoTargets Household",
+  "positions": [
+   [
+    "stocks",
+    600000,
+    60
+   ],
+   [
+    "stocks",
+    50000,
+    55
+   ],
+   [
+    "bonds",
+    300000,
+    35
+   ],
+   [
+    "cash",
+    50000,
+    5
+   ]
+  ],
+  "expect": {
+   "note": "one asset class with two different targets",
+   "decision": {
+    "5": "DATA ERROR",
+    "2": "DATA ERROR"
+   },
+   "reason": "stocks has more than one target"
+  }
+ },
+ {
+  "id": "C012",
+  "name": "Reese SingleHolding Household",
+  "positions": [
+   [
+    "stocks",
+    1000000,
+    60
+   ],
+   [
+    "bonds",
+    0,
+    35
+   ],
+   [
+    "cash",
+    0,
+    5
+   ]
+  ],
+  "expect": {
+   "note": "everything in stocks; zero-value rows are kept",
+   "drift": {
+    "stocks": 40,
+    "bonds": -35,
+    "cash": -5
+   },
+   "decision": {
+    "5": "CALL",
+    "2": "CALL"
+   }
+  }
+ },
+ {
+  "id": "C013",
+  "name": "Drew Large Household",
+  "positions": [
+   [
+    "stocks",
+    15500000,
+    60
+   ],
+   [
+    "bonds",
+    8250000,
+    35
+   ],
+   [
+    "cash",
+    1250000,
+    5
+   ]
+  ],
+  "expect": {
+   "note": "large balances; drift exactly at the limit of 2 is not over it",
+   "drift": {
+    "stocks": 2,
+    "bonds": -2,
+    "cash": 0
+   },
+   "decision": {
+    "5": "NO CALL",
+    "2": "NO CALL"
+   }
+  }
+ },
+ {
+  "id": "C014",
+  "name": "Lane Cents Household",
+  "positions": [
+   [
+    "stocks",
+    66500.5,
+    60
+   ],
+   [
+    "bonds",
+    28499.5,
+    35
+   ],
+   [
+    "cash",
+    5000,
+    5
+   ]
+  ],
+  "expect": {
+   "note": "cents in values; four-decimal drift",
+   "drift": {
+    "stocks": 6.5005,
+    "bonds": -6.5005,
+    "cash": 0
+   },
+   "decision": {
+    "5": "CALL",
+    "2": "CALL"
+   }
+  }
+ },
+ {
+  "id": "C015",
+  "name": "Blake RoundsToLimit Household",
+  "positions": [
+   [
+    "stocks",
+    6500004,
+    60
+   ],
+   [
+    "bonds",
+    2999996,
+    35
+   ],
+   [
+    "cash",
+    500000,
+    5
+   ]
+  ],
+  "expect": {
+   "note": "drift 5.00004 rounds to 5.0 before the decision, so it is not over 5",
+   "drift": {
+    "stocks": 5,
+    "bonds": -5,
+    "cash": 0
+   },
+   "decision": {
+    "5": "NO CALL",
+    "2": "CALL"
+   }
+  }
+ }
+]
