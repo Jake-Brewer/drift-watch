@@ -26,6 +26,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from datetime import date
 from pathlib import Path
 
 REPO_DIR = Path(__file__).resolve().parent.parent
@@ -45,6 +46,8 @@ def check_firm(firm_name):
     os.environ["FIRM"] = firm_name
     sys.path.insert(0, str(REPO_DIR))
 
+    import httpx
+
     import connect
     import firm
     import server
@@ -54,8 +57,15 @@ def check_firm(firm_name):
     own = [h for h in households if h["firm"] == firm_name]
     own_limit = firm.RULES["limit_points"]
 
+    salesforce_field = {
+        "AccountNumber": lambda h: h["id"],
+        "Name": lambda h: h["name"],
+        "Last_Contact__c": lambda h: h.get("context", {}).get("last_contact"),
+        "Preferred_Contact__c": lambda h: h.get("context", {}).get("preferred_contact"),
+        "Life_Event__c": lambda h: h.get("context", {}).get("life_event"),
+    }
     connect.query_accounts = lambda *fields: [
-        {"AccountNumber": h["id"], "Name": h["name"]} for h in own
+        {field: salesforce_field[field](h) for field in fields} for h in own
     ]
     connect.query_snowflake = lambda sql, client_id: [
         tuple(p) for p in by_id.get(client_id, {"positions": []})["positions"]
@@ -94,6 +104,38 @@ def check_firm(firm_name):
         decision = server.check_drift(client_id)["decision"]
         if decision != "UNKNOWN HOUSEHOLD":
             failures.append(f"{client_id}: firm {firm_name} answered {decision!r}")
+        status = server.client_context(client_id)["status"]
+        if status != "UNKNOWN HOUSEHOLD":
+            failures.append(f"{client_id}: firm {firm_name} client_context answered {status!r}")
+
+    # client_context returns each household's own notes, with the day count worked out in code.
+    server.date = type("FixedDate", (date,), {"today": staticmethod(lambda: date(2026, 12, 1))})
+    for household in own:
+        wanted = household.get("context")
+        got = server.client_context(household["id"])
+        if wanted is None:
+            continue
+        last = date.fromisoformat(wanted["last_contact"])
+        expected = {
+            "status": "OK",
+            "last_contact": wanted["last_contact"],
+            "preferred_contact": wanted["preferred_contact"],
+            "life_event": wanted["life_event"],
+            "days_since_contact": (date(2026, 12, 1) - last).days,
+        }
+        for key, value in expected.items():
+            if got.get(key) != value:
+                failures.append(
+                    f"{household['id']} context {key}: {got.get(key)!r}, wanted {value!r}"
+                )
+
+    # Missing Salesforce fields must not break anything else.
+    def broken(*fields):
+        raise httpx.HTTPStatusError("400", request=None, response=None)
+
+    connect.query_accounts = broken
+    if server.client_context(own[0]["id"])["status"] != "NO CONTEXT":
+        failures.append("client_context should report NO CONTEXT when the fields are missing")
 
     print(f"firm {firm_name}: {len(own)} households and {len(others)} foreign ids")
     return failures

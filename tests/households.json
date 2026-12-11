@@ -32,7 +32,12 @@
     "2": "CALL"
    }
   },
-  "firm": "a"
+  "firm": "a",
+  "context": {
+   "last_contact": "2026-10-02",
+   "preferred_contact": "email",
+   "life_event": "Daughter Maya starts college next fall"
+  }
  },
  {
   "id": "C002",
@@ -67,7 +72,12 @@
     "2": "CALL"
    }
   },
-  "firm": "a"
+  "firm": "a",
+  "context": {
+   "last_contact": "2026-11-18",
+   "preferred_contact": "phone",
+   "life_event": "Retiring from teaching in June"
+  }
  },
  {
   "id": "C003",
@@ -99,6 +109,11 @@
    "decision": {
     "5": "NO CALL"
    }
+  },
+  "context": {
+   "last_contact": "2026-09-09",
+   "preferred_contact": "phone",
+   "life_event": "Sold the family cabin in August"
   }
  },
  {
@@ -131,6 +146,11 @@
    "decision": {
     "5": "CALL"
    }
+  },
+  "context": {
+   "last_contact": "2026-06-21",
+   "preferred_contact": "email",
+   "life_event": "Newly retired; asked about income in retirement"
   }
  },
  {
@@ -163,6 +183,11 @@
    "decision": {
     "5": "NO CALL"
    }
+  },
+  "context": {
+   "last_contact": "2026-11-02",
+   "preferred_contact": "phone",
+   "life_event": null
   }
  },
  {
@@ -195,6 +220,11 @@
    "decision": {
     "5": "CALL"
    }
+  },
+  "context": {
+   "last_contact": "2026-05-14",
+   "preferred_contact": "email",
+   "life_event": "Son's wedding in the spring"
   }
  },
  {
@@ -227,6 +257,11 @@
    "decision": {
     "5": "NO CALL"
    }
+  },
+  "context": {
+   "last_contact": "2026-10-27",
+   "preferred_contact": "phone",
+   "life_event": "Inherited a small portfolio from an aunt"
   }
  },
  {
@@ -259,6 +294,11 @@
    "decision": {
     "5": "CALL"
    }
+  },
+  "context": {
+   "last_contact": "2026-04-30",
+   "preferred_contact": "email",
+   "life_event": "Expecting a first grandchild in March"
   }
  },
  {
@@ -291,6 +331,11 @@
    "decision": {
     "5": "NO CALL"
    }
+  },
+  "context": {
+   "last_contact": "2026-11-25",
+   "preferred_contact": "phone",
+   "life_event": "Moving closer to family next year"
   }
  },
  {
@@ -323,6 +368,11 @@
    "decision": {
     "2": "NO CALL"
    }
+  },
+  "context": {
+   "last_contact": "2026-10-15",
+   "preferred_contact": "phone",
+   "life_event": "Daughter graduates this May"
   }
  },
  {
@@ -355,6 +405,11 @@
    "decision": {
     "2": "CALL"
    }
+  },
+  "context": {
+   "last_contact": "2026-07-08",
+   "preferred_contact": "email",
+   "life_event": "Selling their business next year"
   }
  },
  {
@@ -387,6 +442,11 @@
    "decision": {
     "2": "NO CALL"
    }
+  },
+  "context": {
+   "last_contact": "2026-11-12",
+   "preferred_contact": "phone",
+   "life_event": null
   }
  },
  {
@@ -419,6 +479,11 @@
    "decision": {
     "2": "CALL"
    }
+  },
+  "context": {
+   "last_contact": "2026-03-19",
+   "preferred_contact": "email",
+   "life_event": "Planning a long overseas trip in the fall"
   }
  },
  {
@@ -451,6 +516,11 @@
    "decision": {
     "2": "NO CALL"
    }
+  },
+  "context": {
+   "last_contact": "2026-09-30",
+   "preferred_contact": "phone",
+   "life_event": "Buying a second home"
   }
  },
  {
@@ -483,6 +553,11 @@
    "decision": {
     "2": "CALL"
    }
+  },
+  "context": {
+   "last_contact": "2026-06-02",
+   "preferred_contact": "email",
+   "life_event": "Recently changed jobs"
   }
  },
  {
@@ -515,6 +590,11 @@
    "decision": {
     "2": "NO CALL"
    }
+  },
+  "context": {
+   "last_contact": "2026-11-20",
+   "preferred_contact": "phone",
+   "life_event": "Celebrating a 40th anniversary in January"
   }
  },
  {

@@ -72,6 +72,23 @@ with open(seed_dir / "salesforce_accounts.csv", "w", newline="") as handle:
     for household in to_load:
         writer.writerow([household["name"], household["id"], household["firm"]])
 
+# The relationship fields go on every household that has them, including those already loaded,
+# so this file is for updating existing Accounts by AccountNumber, not for a fresh import.
+with open(seed_dir / "salesforce_context.csv", "w", newline="") as handle:
+    writer = csv.writer(handle)
+    writer.writerow(["AccountNumber", "Last_Contact__c", "Preferred_Contact__c", "Life_Event__c"])
+    for household in households:
+        if "context" in household:
+            context = household["context"]
+            writer.writerow(
+                [
+                    household["id"],
+                    context["last_contact"],
+                    context["preferred_contact"],
+                    context["life_event"] or "",
+                ]
+            )
+
 print(
     "Wrote "
     + ", ".join(str(f) for f in sql_files)
