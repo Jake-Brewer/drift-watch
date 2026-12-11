@@ -8,7 +8,9 @@ with that firm's own snowflake.json and try to read every firm's positions table
 Reading its own must work; reading another firm's must be refused. This only runs
 SELECT COUNT(*), and it needs the real sign-in files, so it is not part of tests/.
 
-Salesforce is not checked: the demo's firms share one login there.
+Salesforce is checked too, but differently: the firms share one login there, so isolation
+is the Firm__c tag plus the filter in connect.query_accounts. Each firm, run in its own
+process, must list at least one household and none that another firm lists.
 
 Run with: uv run setup/check_isolation.py
 Exit status 1 means a firm could read another firm's table, or could not read its own.
@@ -16,6 +18,7 @@ Exit status 1 means a firm could read another firm's table, or could not read it
 
 import json
 import os
+import subprocess
 import sys
 import warnings
 from pathlib import Path
@@ -56,6 +59,29 @@ for firm, own in settings.items():
             if verdict == "WRONG":
                 problems.append(f"firm {firm} {'cannot read its own' if should_read else 'can read'} {table}")
             print(f"{verdict:5} firm {firm} ({own['user']}) {'reads' if readable else 'refused'} {table}")
+
+LIST_HOUSEHOLDS = (
+    "import connect, json; "
+    "print(json.dumps([r['AccountNumber'] for r in connect.query_accounts('AccountNumber', 'Name')]))"
+)
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+listed = {}
+for firm in settings:
+    run = subprocess.run(
+        ["uv", "run", "--with", "httpx", "--with", "snowflake-connector-python", "python", "-c", LIST_HOUSEHOLDS],
+        capture_output=True, text=True, cwd=PROJECT_ROOT, env={**os.environ, "FIRM": firm},
+    )
+    if run.returncode != 0:
+        problems.append(f"firm {firm} could not list Salesforce households: {run.stderr.strip()[-200:]}")
+        continue
+    listed[firm] = set(json.loads(run.stdout.strip().splitlines()[-1]))
+    print(f"{'ok' if listed[firm] else 'WRONG':5} firm {firm} sees {len(listed[firm])} Salesforce households")
+    if not listed[firm]:
+        problems.append(f"firm {firm} sees no Salesforce households")
+for firm, ids in listed.items():
+    for other, other_ids in listed.items():
+        if firm < other and ids & other_ids:
+            problems.append(f"firms {firm} and {other} both see Salesforce households {sorted(ids & other_ids)}")
 
 print("FAILED" if problems else "PASSED")
 for problem in problems:

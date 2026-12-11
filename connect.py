@@ -31,6 +31,10 @@ HTTP_TIMEOUT_SECONDS = 30
 # DATABASE.SCHEMA.TABLE, or fewer parts. Quoted names are not supported.
 TABLE_NAME_PATTERN = re.compile(r"[A-Za-z_][A-Za-z0-9_$]*(\.[A-Za-z_][A-Za-z0-9_$]*){0,2}")
 
+# The Salesforce access token, kept for this process. Salesforce allows only a few live tokens
+# per login, so signing in on every query lets one busy process retire another's token.
+_token = None
+
 FIELD_NAME_PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 FIRM_NAME_PATTERN = re.compile(r"[a-z0-9_-]+")
 
@@ -60,15 +64,21 @@ def _query_salesforce(soql):
     Private on purpose: only query_accounts may call it, so every query has the firm filter.
     Only the first page of results is returned, which is plenty for the practice data.
     """
-    token = _sign_in()
-    response = httpx.get(
-        f"{token['instance_url']}/services/data/{SALESFORCE_API_VERSION}/query",
-        params={"q": soql},
-        headers={"Authorization": f"Bearer {token['access_token']}"},
-        timeout=HTTP_TIMEOUT_SECONDS,
-    )
-    response.raise_for_status()
-    return response.json()["records"]
+    global _token
+    for attempt in (1, 2):
+        if _token is None:
+            _token = _sign_in()
+        response = httpx.get(
+            f"{_token['instance_url']}/services/data/{SALESFORCE_API_VERSION}/query",
+            params={"q": soql},
+            headers={"Authorization": f"Bearer {_token['access_token']}"},
+            timeout=HTTP_TIMEOUT_SECONDS,
+        )
+        if response.status_code == 401 and attempt == 1:
+            _token = None  # expired or retired: sign in once more and retry
+            continue
+        response.raise_for_status()
+        return response.json()["records"]
 
 
 def query_snowflake(sql, *params):
