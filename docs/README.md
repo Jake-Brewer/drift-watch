@@ -1,0 +1,27 @@
+# Drift Watch
+
+**Which households do I need to call this week?**
+
+A Claude Code plugin for a financial advisor. It compares each household's stock,
+bond and cash mix with its target, says who to call, and drafts a follow-up that
+a person approves.
+
+## What it will answer
+
+![Dana is CALL, Lee is NO CALL](docs/img/drift.svg)
+
+## How it works
+
+![The advisor asks, narrow tools read the data, a person approves](docs/img/flow.svg)
+
+- **Code does the math.** The AI explains the numbers and never works them out.
+- **Read only.** No tool can trade or change a record.
+- **A person approves.** The AI can draft a follow-up, but cannot approve it.
+- **One settings file per firm.** A different limit needs no code change.
+
+## Status
+
+In development. The [project scope](docs/SCOPE.md) covers what is in, what is
+out, and how we know it is done.
+
+> Practice project on made-up data. Not production work.

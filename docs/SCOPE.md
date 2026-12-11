@@ -1,0 +1,65 @@
+# Drift Watch: project scope
+
+Version 0.1 · 2026-12-11
+
+|             |                                                                                |
+|-------------|--------------------------------------------------------------------------------|
+| **Problem** | An advisor can't quickly see which households have drifted from their target mix |
+| **Goal**    | Answer "Which households do I need to call this week?" and prepare a follow-up  |
+| **User**    | A financial advisor                                                            |
+| **Form**    | A reusable Claude Code plugin, with one settings file per firm                 |
+
+## How it works
+
+![Data flow from the advisor through the skill and tool server to Salesforce, Snowflake, the firm file and the audit log](img/flow.svg)
+
+## The decision
+
+A household gets a **CALL** when any asset class is more than the firm's limit off target. Shown with a limit of 5 points.
+
+![Dana Sample Household is 11.2 points over on stocks: CALL. Lee Example Household is within 2.5 points: NO CALL](img/drift.svg)
+
+## Scope
+
+| In scope                                | Out of scope                      |
+|-----------------------------------------|-----------------------------------|
+| Two made-up households                  | Trading or rebalancing            |
+| Read from Salesforce and Snowflake      | Investment advice                 |
+| Drift calculated in code                | Writing to Salesforce or Snowflake |
+| A skill with the firm's steps           | Contacting clients                |
+| A second firm with a different limit    | Real client data                  |
+| A draft follow-up, approved by a person | Per-advisor sign-in               |
+| Audit log and checks                    | Hosting or production release     |
+
+## Rules, and what enforces each
+
+| Rule                                               | Enforced by                                                          |
+|----------------------------------------------------|----------------------------------------------------------------------|
+| Never share one client's information with another  | The drift tool takes one household; a check reads the draft for others |
+| The AI drafts, a person approves                   | No approve tool; a person types approval at a terminal               |
+| Read only                                          | No write tools; the Snowflake role can only read                     |
+| Code does the math                                 | The tool returns the numbers and the decision                        |
+
+## Done when
+
+- [ ] At a limit of 5, Dana is CALL and Lee is NO CALL
+- [ ] At a limit of 2, both are CALL, with no code change
+- [ ] A draft exists only after a request, and only a person can approve it
+- [ ] Every tool call appears in the log
+- [ ] The checks pass for both firms
+
+## Build order
+
+![Six build steps; the demo works after step 2](img/build.svg)
+
+## Needed before real use
+
+- Each advisor signs in as themselves and sees only their own households
+- Approval in its own screen, not a terminal
+- A log the app cannot edit
+- Tests that the skill triggers on varied wording
+- Compliance review of what a follow-up may say
+
+---
+
+*Practice project on made-up data. Not production work.*
