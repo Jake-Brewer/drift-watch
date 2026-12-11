@@ -1,5 +1,6 @@
 -- Firm b's own Snowflake login: user, role, database and table. Run once, as ACCOUNTADMIN.
--- Made-up data only: the table is a copy of firm a's positions at the time you run this.
+-- Made-up data only. The table is created empty, with firm a's columns and none of its rows:
+-- load firm b's own households with the file tests/make_seed.py writes for it.
 --
 -- 1. Make the key pair; the private key never leaves firm b's folder:
 --      openssl genrsa 2048 | openssl pkcs8 -topk8 -inform PEM -nocrypt \
@@ -12,7 +13,7 @@
 --    positions_table ADVISOR_LAB_B.PUBLIC.POSITIONS.
 
 CREATE DATABASE IF NOT EXISTS ADVISOR_LAB_B;
-CREATE TABLE IF NOT EXISTS ADVISOR_LAB_B.PUBLIC.POSITIONS AS SELECT * FROM ADVISOR_LAB.PUBLIC.POSITIONS;
+CREATE TABLE IF NOT EXISTS ADVISOR_LAB_B.PUBLIC.POSITIONS LIKE ADVISOR_LAB.PUBLIC.POSITIONS;
 CREATE ROLE IF NOT EXISTS ADVISOR_READER_B;
 GRANT USAGE ON WAREHOUSE ADVISOR_WH TO ROLE ADVISOR_READER_B;
 GRANT USAGE ON DATABASE ADVISOR_LAB_B TO ROLE ADVISOR_READER_B;

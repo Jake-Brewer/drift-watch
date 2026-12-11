@@ -23,7 +23,7 @@ A household gets a **CALL** when any asset class is more than the firm's limit o
 
 | In scope                                | Out of scope                      |
 |-----------------------------------------|-----------------------------------|
-| Two made-up households                  | Trading or rebalancing            |
+| Made-up households for two firms        | Trading or rebalancing            |
 | Read from Salesforce and Snowflake      | Investment advice                 |
 | Drift calculated in code                | Writing to Salesforce or Snowflake |
 | A skill with the firm's steps           | Contacting clients                |
@@ -33,12 +33,12 @@ A household gets a **CALL** when any asset class is more than the firm's limit o
 
 ## Rules, and what enforces each
 
-| Rule                                               | Enforced by                                                          |
-|----------------------------------------------------|----------------------------------------------------------------------|
-| Never share one client's information with another  | The drift tool takes one household; a check reads the draft for others |
-| The AI drafts, a person approves                   | No approve tool; a person types approval at a terminal               |
-| Read only                                          | No write tools; the Snowflake role can only read                     |
-| Code does the math                                 | The tool returns the numbers and the decision                        |
+| Rule                                              | Enforced by                                                                                                                                                                                                                      |
+|---------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Never share one client's information with another | Each firm's server lists only its own households (the `Firm__c` tag, filtered in one function) and uses its own Snowflake login; the skill forbids mixing households. A check that reads a draft for other households is planned |
+| The AI drafts, a person approves                  | No approve tool; a person types approval at a terminal                                                                                                                                                                           |
+| Read only                                         | No write tools; the Snowflake role and the Salesforce Read Only user can only read                                                                                                                                               |
+| Code does the math                                | The tool returns the numbers and the decision                                                                                                                                                                                    |
 
 ## Done when
 
