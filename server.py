@@ -78,17 +78,22 @@ def check_drift(client_id: str) -> dict:
 def drift_by_asset_class(positions):
     """Return how many points each asset class is over (+) or under (-) target.
 
-    `positions` holds (asset_class, market_value, target_pct) rows. There must be
-    exactly one row per asset class; this is not checked. Drift is
-    rounded to one decimal here, so the decision is made on the same number the
-    advisor sees.
+    `positions` holds (asset_class, market_value, target_pct) rows. A class may
+    have several rows (one per holding); their values are added together, and
+    they share one target. Drift is rounded to one decimal here, so the decision
+    is made on the same number the advisor sees.
     """
-    total_value = sum(float(value) for _, value, _ in positions)
-    held, target = {}, {}
-    for asset_class, value, target_pct in positions:
-        held[asset_class] = held.get(asset_class, 0) + float(value)
-        target[asset_class] = float(target_pct)
-    return {a: round(held[a] / total_value * 100 - target[a], 1) for a in held}
+    total_value = sum(float(market_value) for _, market_value, _ in positions)
+    value_by_class = {}
+    target_by_class = {}
+    for asset_class, market_value, target_pct in positions:
+        value_by_class[asset_class] = value_by_class.get(asset_class, 0) + float(market_value)
+        target_by_class[asset_class] = float(target_pct)
+    return {
+        asset_class: round(value / total_value * 100 - target_by_class[asset_class], 1)
+        for asset_class, value in value_by_class.items()
+    }
+
 
 def audit(tool, client_id=""):
     """Append a line to the audit log: when, which tool, which household."""
