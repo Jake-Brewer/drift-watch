@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Check the drift decisions against made-up households first; stop here if any is wrong.
+# Check the drift decisions against made-up households, and that the shared files name no household; stop here if either fails.
 uv run --quiet "$(dirname "$0")/tests/check.py" || exit 1
+uv run --quiet "$(dirname "$0")/setup/check_shareable.py" || exit 1
 
 # Start Claude with only this plugin: no personal connectors, memory or instructions. Safe to screen share.
 cd "$(dirname "$0")"

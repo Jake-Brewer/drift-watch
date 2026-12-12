@@ -1,0 +1,11 @@
+{
+  "name": "drift-watch",
+  "owner": { "name": "Practice lab" },
+  "plugins": [
+    {
+      "name": "drift-watch",
+      "source": "./",
+      "description": "Which households to call because their mix has drifted. Practice project, made-up data."
+    }
+  ]
+}

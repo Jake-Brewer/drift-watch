@@ -2,6 +2,15 @@
 
 The model: companies **share the skills, plugin and code**. Each company keeps its **own data, logins, settings and audit log**. Nothing a firm owns is in the shared package, and nothing in the shared package holds a firm's data.
 
+A firm installs the shared package from this repo as a plugin marketplace, the same way firms install Anthropic's financial-services plugins:
+
+```
+claude plugin marketplace add Jake-Brewer/drift-watch
+claude plugin install drift-watch@drift-watch
+```
+
+A firm that improves the skill sends it back as a pull request. `uv run setup/check_shareable.py` must pass first: it fails if any shared file names a household.
+
 | Shared (the package)                                              | Per firm (stays with the firm)                          |
 |-------------------------------------------------------------------|---------------------------------------------------------|
 | Plugin, `server.py`, `connect.py`, `firm.py`                      | `firms/<firm>.json`: its drift limit (`limit_points`)   |
@@ -41,6 +50,7 @@ Replace `<firm>` with the firm id.
    | `uv run tests/check.py`                                  | The decision code is right at the firm's limit, on made-up households (it never reads the firm's data) |
    | `uv run setup/check_isolation.py`                        | Each firm can read only its own table and households (needs two firms set up)        |
    | `uv run setup/check_agent.py`                            | The LangChain agent sees only the firm's households (no API key, no spend)           |
+   | `uv run setup/check_shareable.py`                        | The shared skill, plugin and agent name no household, so sharing them shares no client |
 6. **Run it.** `FIRM=<firm> ./demo.sh` for Claude Code, or `FIRM=<firm> uv run agent/langgraph_review.py` for the LangGraph agent (needs `ANTHROPIC_API_KEY`; each run spends credit).
 
 ## Gaps to tell a firm about
