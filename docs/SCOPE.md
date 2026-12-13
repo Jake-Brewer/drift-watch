@@ -36,7 +36,7 @@ A household gets a **CALL** when any asset class is more than the firm's limit o
 | Rule                                              | Enforced by                                                                                                                                                                                                                      |
 |---------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Never share one client's information with another | Each firm's server lists only its own households (the `Firm__c` tag, filtered in one function) and uses its own Snowflake login; the skill forbids mixing households. A check that reads a draft for other households is planned |
-| The AI drafts, a person approves                  | No approve tool; a person types approval at a terminal                                                                                                                                                                           |
+| The AI drafts, a person approves                  | Not built: there are no drafts yet, and no approval step in code. The plan is that a person reads each draft and approves it; the AI has no approve or send tool                                                                 |
 | Read only                                         | No write tools; the Snowflake role and the Salesforce Read Only user can only read                                                                                                                                               |
 | Code does the math                                | The tool returns the numbers and the decision                                                                                                                                                                                    |
 
@@ -56,7 +56,7 @@ A household gets a **CALL** when any asset class is more than the firm's limit o
 
 - Each advisor signs in as themselves and sees only their own households
 - Each firm's Salesforce data kept apart by the org itself, not only by the code. In this demo both firms share one Salesforce org and login. Snowflake is already separate: firm b has its own user, role, key and table, and a household id the firm's Salesforce does not list is refused
-- Approval in its own screen, not a terminal
+- Approval in its own screen, with a record of who approved what
 - A log the app cannot edit
 - Tests that the skill triggers on varied wording
 - Compliance review of what a follow-up may say
