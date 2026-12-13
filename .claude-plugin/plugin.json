@@ -1,6 +1,6 @@
 {
   "name": "drift-watch",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Which households to call because their mix has drifted. Practice project, made-up data.",
   "author": { "name": "Practice lab" },
   "license": "UNLICENSED",

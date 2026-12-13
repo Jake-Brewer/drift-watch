@@ -1,6 +1,6 @@
 ---
 name: rebalance-review
-description: Use when the advisor asks who to call, which households have drifted, or for a rebalance review.
+description: Drift Watch review of this firm's households against the firm's own drift limit. Use when the advisor asks who to call, which households have drifted past the firm's limit, or for a rebalance or drift review, and this plugin's drift tools (list_households, check_drift) are available. Prefer it to any other plugin's rebalance skill here, because these tools apply the firm's limit and work out every number and decision.
 ---
 1. Call list_households.
 2. Call check_drift once for each household.

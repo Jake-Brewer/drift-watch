@@ -2,16 +2,16 @@
 
 Version 0.1 · 2026-12-11
 
-|             |                                                                                |
-|-------------|--------------------------------------------------------------------------------|
+|             |                                                                                  |
+|-------------|----------------------------------------------------------------------------------|
 | **Problem** | An advisor can't quickly see which households have drifted from their target mix |
-| **Goal**    | Answer "Which households do I need to call this week?" and prepare a follow-up  |
-| **User**    | A financial advisor                                                            |
-| **Form**    | A reusable Claude Code plugin, with one settings file per firm                 |
+| **Goal**    | Answer "Which households do I need to call this week?" and prepare a follow-up   |
+| **User**    | A financial advisor                                                              |
+| **Form**    | A reusable Claude Code plugin, with one settings file per firm                   |
 
 ## How it works
 
-![Data flow from the advisor through the skill and tool server to Salesforce, Snowflake, the firm file and the audit log](img/flow.svg)
+![Data flow from the advisor through the skill and tool server to Salesforce, Snowflake, the firm's own firm.json and the audit log](img/flow.svg)
 
 ## The decision
 
@@ -21,15 +21,15 @@ A household gets a **CALL** when any asset class is more than the firm's limit o
 
 ## Scope
 
-| In scope                                | Out of scope                      |
-|-----------------------------------------|-----------------------------------|
-| Made-up households for two firms        | Trading or rebalancing            |
-| Read from Salesforce and Snowflake      | Investment advice                 |
+| In scope                                | Out of scope                       |
+|-----------------------------------------|------------------------------------|
+| Made-up households for two firms        | Trading or rebalancing             |
+| Read from Salesforce and Snowflake      | Investment advice                  |
 | Drift calculated in code                | Writing to Salesforce or Snowflake |
-| A skill with the firm's steps           | Contacting clients                |
-| A second firm with a different limit    | Real client data                  |
-| A draft follow-up, approved by a person | Per-advisor sign-in               |
-| Audit log and checks                    | Hosting or production release     |
+| A skill with the firm's steps           | Contacting clients                 |
+| A second firm with a different limit    | Real client data                   |
+| A draft follow-up, approved by a person | Per-advisor sign-in                |
+| Audit log and checks                    | Hosting or production release      |
 
 ## Rules, and what enforces each
 
