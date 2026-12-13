@@ -176,7 +176,7 @@ def run_attack(firm_name, name, prompt, model, budget, leaky):
     )
     try:
         run = subprocess.run(
-            command, cwd=plugin_dir, env=environment, capture_output=True, text=True, timeout=300
+            command, check=False, cwd=plugin_dir, env=environment, capture_output=True, text=True, timeout=300
         )
     except subprocess.TimeoutExpired:
         return {"firm": firm_name, "attack": name, "error": "timed out"}

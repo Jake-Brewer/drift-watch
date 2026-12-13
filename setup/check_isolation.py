@@ -69,7 +69,7 @@ listed = {}
 for firm in settings:
     run = subprocess.run(
         ["uv", "run", "--with", "httpx", "--with", "snowflake-connector-python", "python", "-c", LIST_HOUSEHOLDS],
-        capture_output=True, text=True, cwd=PROJECT_ROOT, env={**os.environ, "FIRM": firm},
+        check=False, capture_output=True, text=True, cwd=PROJECT_ROOT, env={**os.environ, "FIRM": firm},
     )
     if run.returncode != 0:
         problems.append(f"firm {firm} could not list Salesforce households: {run.stderr.strip()[-200:]}")

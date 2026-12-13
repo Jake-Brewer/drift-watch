@@ -15,7 +15,7 @@ the rows. Run the .sql files as a role that can write, not the read-only service
 role. Both firms share one Salesforce org, so the CSV is imported once; Firm__c
 says which firm each account belongs to.
 
-It also prints the "expect" lines to put in firms/*.json once everything is loaded.
+It also prints the "expect" lines to put in tests/firms/*.json once everything is loaded.
 
 Run with: python3 tests/make_seed.py
 """
@@ -94,8 +94,8 @@ print(
     + ", ".join(str(f) for f in sql_files)
     + f" and {seed_dir / 'salesforce_accounts.csv'}\n"
 )
-print('After loading, put these in the "expect" of each firm file:')
-for firm_file in sorted((REPO_DIR / "firms").glob("*.json")):
+print('After loading, put these in the "expect" of each file in tests/firms:')
+for firm_file in sorted((REPO_DIR / "tests" / "firms").glob("*.json")):
     limit = json.loads(firm_file.read_text())["limit_points"]
     wanted = {
         h["id"]: h["expect"]["decision"][str(limit)]

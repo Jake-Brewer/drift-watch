@@ -41,7 +41,6 @@ TABLE_NAME_PATTERN = re.compile(r"[A-Za-z_][A-Za-z0-9_$]*(\.[A-Za-z_][A-Za-z0-9_
 _token = None
 
 FIELD_NAME_PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
-FIRM_NAME_PATTERN = re.compile(r"[a-z0-9_-]+")
 
 # The Snowflake driver logs routine activity at INFO, which would clutter our output.
 logging.getLogger("snowflake").setLevel(logging.WARNING)
@@ -56,7 +55,7 @@ def query_accounts(*fields):
     """
     if not fields or not all(FIELD_NAME_PATTERN.fullmatch(name) for name in fields):
         raise ValueError(f"not a list of Account field names: {fields!r}")
-    if not FIRM_NAME_PATTERN.fullmatch(firm.NAME):
+    if not firm.NAME_PATTERN.fullmatch(firm.NAME):
         raise SystemExit(f"Firm name {firm.NAME!r} is not safe to put in a query")
     return _query_salesforce(
         f"SELECT {', '.join(fields)} FROM Account WHERE Firm__c = '{firm.NAME}' ORDER BY Name"

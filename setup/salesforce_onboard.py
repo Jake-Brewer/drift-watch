@@ -3,8 +3,12 @@
 # ///
 """Sets up, or checks, the Salesforce side of a firm: a Read Only login for this app.
 
-    uv run setup/salesforce_onboard.py FIRM [--check]
+    uv run setup/salesforce_onboard.py FIRM [--check] [--limit POINTS]
         [--login-url URL] [--client-id ID] [--username NAME] [--email ADDRESS] [--no-authorize]
+
+Both modes first make sure the firm has its own rules: if <settings>/FIRM/firm.json is
+missing, it is made from firms/template.json, with --limit as its drift limit if given.
+An existing firm.json is never changed.
 
 Setup mode (the default) needs a Salesforce administrator for about two minutes:
   1. The administrator signs in once in a browser. That token stays in memory and is never saved.
@@ -30,7 +34,9 @@ import base64
 import hashlib
 import http.server
 import json
+import math
 import os
+import re
 import secrets
 import sys
 import urllib.parse
@@ -233,10 +239,36 @@ def check(firm_name):
 
 # ---- Setup ----
 
+def ensure_firm_rules(rules_file, template_file, limit):
+    """Make the firm's firm.json from the template if it is missing; never overwrite one."""
+    template = json.loads(template_file.read_text())
+    if limit is not None:
+        template["limit_points"] = int(limit) if limit.is_integer() else limit
+    try:
+        handle = os.open(rules_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        note = " (--limit ignored: edit the file to change it)" if limit is not None else ""
+        print(f"Rules {rules_file}: already there{note}")
+        return
+    with os.fdopen(handle, "w") as rules:
+        json.dump(template, rules, indent=2)
+        rules.write("\n")
+    print(f"Rules {rules_file}: created, limit_points {template['limit_points']}")
+
+
+def positive_number(text):
+    value = float(text)
+    if not math.isfinite(value) or value <= 0:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a number above zero")
+    return value
+
+
 def main():
     parser = argparse.ArgumentParser(description="Set up or check a firm's Salesforce login for Drift Watch.")
     parser.add_argument("firm")
     parser.add_argument("--check", action="store_true", help="only check the saved login; no administrator needed")
+    parser.add_argument("--limit", type=positive_number,
+                        help="drift limit in points for a new firm.json (default: the template's)")
     parser.add_argument("--login-url", help="the org's My Domain URL, e.g. https://yourfirm.my.salesforce.com")
     parser.add_argument("--client-id", help="Consumer Key of the External Client App")
     parser.add_argument("--username", default=DEFAULT_READER, help="the reader's Salesforce username (unique across all of Salesforce)")
@@ -246,12 +278,15 @@ def main():
 
     repo_dir = Path(__file__).resolve().parent.parent
     sys.path.insert(0, str(repo_dir))
-    if not (repo_dir / "firms" / f"{args.firm}.json").is_file():
-        sys.exit(f"Add firms/{args.firm}.json first (copy firms/a.json and set limit_points).")
+    # The same rule as firm.NAME_PATTERN, checked before any folder is made. firm.py cannot be
+    # imported yet: it stops start-up when firm.json is missing, and this step may create it.
+    if not re.fullmatch(r"[a-z0-9_-]+", args.firm):
+        sys.exit(f"Firm name {args.firm!r} is not allowed. Use lower-case letters, digits, - or _ only.")
     settings_root = Path(os.environ.get("ADVISOR_CONFIG_DIR") or Path.home() / ".config" / "advisor-desk")
     (settings_root / args.firm).mkdir(mode=0o700, parents=True, exist_ok=True)
+    ensure_firm_rules(settings_root / args.firm / "firm.json", repo_dir / "firms" / "template.json", args.limit)
     os.environ["FIRM"] = args.firm
-    import connect  # imported late: it needs FIRM and the settings folder to exist
+    import connect  # imported late: it needs FIRM, the settings folder and firm.json to exist
 
     if args.check:
         sys.exit(0 if check(args.firm) else 1)

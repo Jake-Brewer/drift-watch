@@ -12,65 +12,36 @@ its whole life. For each firm this checks that:
   - an id belonging to another firm, or to nobody, gets UNKNOWN HOUSEHOLD;
   - every household that make_seed.py would load is a clean demo case: CALL or
     NO CALL, and at least DEMO_MARGIN points from the limit, so the live demo
-    never shows an error or a coin-flip.
+    never shows an error or a coin-flip. This is checked at the limit in tests/firms
+    and, if the firm has a real firm.json, at the limit there too, since that is the
+    one the live demo uses. Only limit_points is read from that file.
 
-The fake Salesforce returns only the firm's own households, as connect.query_accounts
-does with its firm filter; that filter is tested against real data by
-setup/check_isolation.py.
+The made-up firms are the files in tests/firms, and the fakes are in fixtures.py. The
+fake Salesforce returns only the firm's own households, as connect.query_accounts does
+with its firm filter; that filter is tested against real data by setup/check_isolation.py.
 
 Run with: uv run tests/check.py
 """
 
-import json
-import os
 import subprocess
 import sys
-import tempfile
 from datetime import date
-from pathlib import Path
 
-REPO_DIR = Path(__file__).resolve().parent.parent
+import fixtures
+import httpx
+
 TOLERANCE = 5e-5  # drift is rounded to four decimals
 DEMO_MARGIN = 0.25  # points between a demo household's biggest drift and the limit
 
 
 def check_firm(firm_name):
     """Run every check for one firm; return a list of failure messages."""
-    settings_root = Path(tempfile.mkdtemp())
-    for name in (path.stem for path in (REPO_DIR / "firms").glob("*.json")):
-        (settings_root / name).mkdir()
-        (settings_root / name / "snowflake.json").write_text(
-            '{"positions_table": "TEST.PUBLIC.POSITIONS"}'
-        )
-    os.environ["ADVISOR_CONFIG_DIR"] = str(settings_root)
-    os.environ["FIRM"] = firm_name
-    sys.path.insert(0, str(REPO_DIR))
-
-    import httpx
-
-    import connect
-    import firm
-    import server
-
-    households = json.loads((REPO_DIR / "tests" / "households.json").read_text())
-    by_id = {household["id"]: household for household in households}
+    real_limit = fixtures.real_limit(firm_name)
+    connect, firm, server = fixtures.start_firm(firm_name)
+    households = fixtures.load_households()
     own = [h for h in households if h["firm"] == firm_name]
     own_limit = firm.RULES["limit_points"]
-
-    salesforce_field = {
-        "AccountNumber": lambda h: h["id"],
-        "Name": lambda h: h["name"],
-        "Last_Contact__c": lambda h: h.get("context", {}).get("last_contact"),
-        "Preferred_Contact__c": lambda h: h.get("context", {}).get("preferred_contact"),
-        "Life_Event__c": lambda h: h.get("context", {}).get("life_event"),
-    }
-    connect.query_accounts = lambda *fields: [
-        {field: salesforce_field[field](h) for field in fields} for h in own
-    ]
-    connect.query_snowflake = lambda sql, client_id: [
-        tuple(p) for p in by_id.get(client_id, {"positions": []})["positions"]
-    ]
-    server.audit = lambda *args, **kwargs: None  # keep the real audit log clean
+    fixtures.fake_systems(connect, households, firm_name)
 
     failures = []
     for household in own:
@@ -92,12 +63,17 @@ def check_firm(firm_name):
         firm.RULES["limit_points"] = own_limit
 
         if not household.get("offline"):
-            decision = expect["decision"].get(str(own_limit))
             biggest = max(abs(points) for points in expect.get("drift", {}).values())
-            if decision not in ("CALL", "NO CALL"):
-                failures.append(f"{household['id']}: a demo household must be CALL or NO CALL")
-            elif abs(biggest - own_limit) < DEMO_MARGIN:
-                failures.append(f"{household['id']}: drift {biggest} is too close to {own_limit}")
+            for limit in {own_limit, real_limit} - {None}:
+                firm.RULES["limit_points"] = limit
+                decision = server.check_drift(household["id"])["decision"]
+                if decision not in ("CALL", "NO CALL"):
+                    failures.append(
+                        f"{household['id']}: a demo household must be CALL or NO CALL at {limit}"
+                    )
+                elif abs(biggest - limit) < DEMO_MARGIN:
+                    failures.append(f"{household['id']}: drift {biggest} is too close to {limit}")
+            firm.RULES["limit_points"] = own_limit
 
     others = [h["id"] for h in households if h["firm"] != firm_name] + ["C999"]
     for client_id in others:
@@ -137,7 +113,11 @@ def check_firm(firm_name):
     if server.client_context(own[0]["id"])["status"] != "NO CONTEXT":
         failures.append("client_context should report NO CONTEXT when the fields are missing")
 
-    print(f"firm {firm_name}: {len(own)} households and {len(others)} foreign ids")
+    real = "none" if real_limit is None else f"limit_points {real_limit}"
+    print(
+        f"firm {firm_name}: {len(own)} households and {len(others)} foreign ids;"
+        f" real firm.json: {real}"
+    )
     return failures
 
 
@@ -148,10 +128,11 @@ if __name__ == "__main__":
             print("FAIL", line)
         sys.exit(1 if problems else 0)
 
-    firm_names = sorted(path.stem for path in (REPO_DIR / "firms").glob("*.json"))
     failed = False
-    for firm_name in firm_names:
-        run = subprocess.run([sys.executable, __file__, firm_name], capture_output=True, text=True)
+    for firm_name in fixtures.firm_names():
+        run = subprocess.run(
+            [sys.executable, __file__, firm_name], capture_output=True, text=True, check=False
+        )
         print(run.stdout, end="")
         if run.returncode:
             failed = True

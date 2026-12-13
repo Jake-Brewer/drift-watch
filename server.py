@@ -5,7 +5,8 @@
 
 All arithmetic and the CALL / NO CALL decision happen here, so the AI never
 works out a number. The FIRM environment variable picks the firm (default "a"),
-and firm.py gives that firm its own rules, sign-in settings and audit log. A
+and firm.py gives that firm its own rules (firm.json in its settings folder, so
+the limit is the firm's, not the package's), sign-in settings and audit log. A
 server only answers for households in its own firm's Salesforce. The firms share one
 Salesforce login, a Read Only user, so Salesforce refuses writes. Households are kept
 apart by the Firm__c filter in connect.query_accounts and by each firm's own Snowflake

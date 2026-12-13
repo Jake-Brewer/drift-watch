@@ -2,10 +2,12 @@
 
 Firms share the skill and the plugin; each firm keeps its own data. Before a skill is
 shared, or a firm sends one back, this looks in it for any household id or name the
-project knows of: the made-up fixtures, the firm files' answer keys and, when present,
-the seed files. A hit means the file would carry one firm's client to every other firm.
+project knows of: the made-up fixtures, the made-up firms' answer keys in tests/firms
+and, when present, the seed files. A hit means the file would carry one firm's client
+to every other firm. The default list includes firms/, which every firm installs.
 
-Run with: uv run setup/check_shareable.py [folder or file ...]   (default: skills .claude-plugin agent)
+Run with: uv run setup/check_shareable.py [folder or file ...]
+    (default: skills .claude-plugin agent firms)
 Exit status 1 means a shared file names a household.
 """
 
@@ -22,7 +24,7 @@ def known_households() -> set[str]:
     found = set()
     for h in json.loads((ROOT / "tests/households.json").read_text()):
         found.update([h["id"], h["name"]])
-    for firm_file in (ROOT / "firms").glob("*.json"):
+    for firm_file in (ROOT / "tests/firms").glob("*.json"):
         found.update(json.loads(firm_file.read_text()).get("expect", {}))
     seed = ROOT / "seed/salesforce_accounts.csv"
     if seed.exists():
@@ -69,4 +71,4 @@ def main(targets: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:] or ["skills", ".claude-plugin", "agent"]))
+    sys.exit(main(sys.argv[1:] or ["skills", ".claude-plugin", "agent", "firms"]))
