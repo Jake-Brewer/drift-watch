@@ -6,7 +6,7 @@ match with `uv run setup/evidence.py --verify`.
 - Plugin: drift-watch
 - Version: 0.2.1
 - Date: 2026-12-13
-- Built from commit: 4ab499f523b5719f2c088d85b1b7dd943bd0bd2b (plus uncommitted changes to these files)
+- Built from commit: 92cbb1cd19bf448af0eea5323cc98ce19611c48f
 
 ## Review (a person fills this in)
 
