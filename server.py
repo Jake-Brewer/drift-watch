@@ -19,6 +19,7 @@ Run with: uv run server.py
 """
 
 import json
+import math
 from datetime import date, datetime
 
 import httpx
@@ -146,10 +147,16 @@ def drift_by_asset_class(positions):
     they share one target. Drift is rounded to four decimals, and the decision
     is made on that rounded number.
 
-    Raises ValueError if the values do not total more than zero, or if rows of
-    one asset class disagree on the target.
+    Raises ValueError if a value is missing or not a number, if the values do not total
+    more than zero, or if rows of one asset class disagree on the target.
     """
-    total_value = sum(float(market_value) for _, market_value, _ in positions)
+    try:
+        total_value = sum(float(market_value) for _, market_value, _ in positions)
+        targets = [float(target_pct) for _, _, target_pct in positions]
+    except (TypeError, ValueError):
+        raise ValueError("a position has a missing or non-numeric value") from None
+    if not math.isfinite(total_value) or not all(math.isfinite(t) for t in targets):
+        raise ValueError("a position has a missing or non-numeric value")
     if total_value <= 0:
         raise ValueError("positions total zero")
 

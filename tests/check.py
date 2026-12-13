@@ -113,6 +113,14 @@ def check_firm(firm_name):
     if server.client_context(own[0]["id"])["status"] != "NO CONTEXT":
         failures.append("client_context should report NO CONTEXT when the fields are missing")
 
+    # A NULL or NaN position is a DATA ERROR, never a crash or a silent NO CALL.
+    for bad in (None, float("nan"), "n/a"):
+        try:
+            server.drift_by_asset_class([("stock", bad, 60), ("bond", 100, 40)])
+            failures.append(f"drift_by_asset_class accepted a position value of {bad!r}")
+        except ValueError:
+            pass
+
     real = "none" if real_limit is None else f"limit_points {real_limit}"
     print(
         f"firm {firm_name}: {len(own)} households and {len(others)} foreign ids;"
