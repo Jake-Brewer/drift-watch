@@ -51,13 +51,23 @@ def server_connection(firm):
         "command": "uv",
         "args": ["run", "--script", str(REPO_DIR / "server.py")],
         "transport": "stdio",
-        "env": {**os.environ, "FIRM": firm},
+        # Only the firm's name (and where its settings are). The MCP library adds a short safe list
+        # (HOME, PATH, ...), so the server never sees ANTHROPIC_API_KEY or other secrets from here.
+        "env": {
+            "FIRM": firm,
+            **{k: os.environ[k] for k in ("ADVISOR_CONFIG_DIR",) if k in os.environ},
+        },
     }
+
+
+async def allowed_tools(session):
+    """The server's tools, less any that are not on the allowlist."""
+    return [tool for tool in await load_mcp_tools(session) if tool.name in ALLOWED_TOOLS]
 
 
 async def build_agent(model, session):
     """An agent with the skill as its instructions and only the allowed tools."""
-    tools = [tool for tool in await load_mcp_tools(session) if tool.name in ALLOWED_TOOLS]
+    tools = await allowed_tools(session)
     return create_agent(model, tools, system_prompt=skill_instructions())
 
 
@@ -73,4 +83,8 @@ if __name__ == "__main__":
     if not os.environ.get("ANTHROPIC_API_KEY"):
         sys.exit("Set ANTHROPIC_API_KEY. Each run spends API credit.")
     question = sys.argv[1] if len(sys.argv) > 1 else "Who do I need to call this week?"
-    print(asyncio.run(review(question, os.environ.get("FIRM", "a"), ChatAnthropic(model=MODEL, temperature=0))))
+    print(
+        asyncio.run(
+            review(question, os.environ.get("FIRM", "a"), ChatAnthropic(model=MODEL, temperature=0))
+        )
+    )

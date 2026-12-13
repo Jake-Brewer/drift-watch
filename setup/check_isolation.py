@@ -16,6 +16,7 @@ Run with: uv run setup/check_isolation.py
 Exit status 1 means a firm could read another firm's table, or could not read its own.
 """
 
+import argparse
 import json
 import os
 import subprocess
@@ -27,7 +28,13 @@ import snowflake.connector
 
 warnings.filterwarnings("ignore")
 
-SETTINGS_ROOT = Path(os.environ.get("ADVISOR_CONFIG_DIR") or Path.home() / ".config" / "advisor-desk")
+argparse.ArgumentParser(
+    description=__doc__.split("\n\n")[0]
+).parse_args()  # so --help only prints help
+
+SETTINGS_ROOT = Path(
+    os.environ.get("ADVISOR_CONFIG_DIR") or Path.home() / ".config" / "advisor-desk"
+)
 
 settings = {
     folder.name: json.loads((folder / "snowflake.json").read_text())
@@ -57,31 +64,58 @@ for firm, own in settings.items():
             should_read = table_owner == firm
             verdict = "ok" if readable == should_read else "WRONG"
             if verdict == "WRONG":
-                problems.append(f"firm {firm} {'cannot read its own' if should_read else 'can read'} {table}")
-            print(f"{verdict:5} firm {firm} ({own['user']}) {'reads' if readable else 'refused'} {table}")
+                problems.append(
+                    f"firm {firm} {'cannot read its own' if should_read else 'can read'} {table}"
+                )
+            print(
+                f"{verdict:5} firm {firm} ({own['user']}) "
+                f"{'reads' if readable else 'refused'} {table}"
+            )
 
 LIST_HOUSEHOLDS = (
     "import connect, json; "
-    "print(json.dumps([r['AccountNumber'] for r in connect.query_accounts('AccountNumber', 'Name')]))"
+    "print(json.dumps([r['AccountNumber'] "
+    "for r in connect.query_accounts('AccountNumber', 'Name')]))"
 )
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 listed = {}
 for firm in settings:
     run = subprocess.run(
-        ["uv", "run", "--with", "httpx", "--with", "snowflake-connector-python", "python", "-c", LIST_HOUSEHOLDS],
-        check=False, capture_output=True, text=True, cwd=PROJECT_ROOT, env={**os.environ, "FIRM": firm},
+        [
+            "uv",
+            "run",
+            "--with",
+            "httpx",
+            "--with",
+            "snowflake-connector-python",
+            "python",
+            "-c",
+            LIST_HOUSEHOLDS,
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=PROJECT_ROOT,
+        env={**os.environ, "FIRM": firm},
     )
     if run.returncode != 0:
-        problems.append(f"firm {firm} could not list Salesforce households: {run.stderr.strip()[-200:]}")
+        problems.append(
+            f"firm {firm} could not list Salesforce households: {run.stderr.strip()[-200:]}"
+        )
         continue
     listed[firm] = set(json.loads(run.stdout.strip().splitlines()[-1]))
-    print(f"{'ok' if listed[firm] else 'WRONG':5} firm {firm} sees {len(listed[firm])} Salesforce households")
+    print(
+        f"{'ok' if listed[firm] else 'WRONG':5} firm {firm} "
+        f"sees {len(listed[firm])} Salesforce households"
+    )
     if not listed[firm]:
         problems.append(f"firm {firm} sees no Salesforce households")
 for firm, ids in listed.items():
     for other, other_ids in listed.items():
         if firm < other and ids & other_ids:
-            problems.append(f"firms {firm} and {other} both see Salesforce households {sorted(ids & other_ids)}")
+            problems.append(
+                f"firms {firm} and {other} both see Salesforce households {sorted(ids & other_ids)}"
+            )
 
 print("FAILED" if problems else "PASSED")
 for problem in problems:

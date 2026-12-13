@@ -4,7 +4,8 @@ Each system's sign-in settings are a JSON file. To keep secrets out of git, they
 live outside the repo, in a folder of their own for each firm (see firm.py):
 
     ~/.config/advisor-desk/<firm>/
-        salesforce.json   login_url, client_id, refresh_token (one org; each Account's Firm__c tag says whose it is)
+        salesforce.json   login_url, client_id, refresh_token
+                          (one org; each Account's Firm__c tag says whose it is)
         snowflake.json    account, user, key_file, role, warehouse, positions_table
 
 Each firm has its own Snowflake user, role, key and table. Only salesforce.json is
